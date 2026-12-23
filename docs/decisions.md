@@ -11,6 +11,73 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+
+
+## 2026-12-23 — Four stages (0.1.0–0.4.0) in three work sessions; submission on 26 December
+Why: developer confirmed variant C and his availability: 23 Dec 5 h, 25 and 26 Dec 8–9 h each, no work on 24 or 27 Dec. The official deadline is 27 Dec, so submission is on 26 Dec (about 21–23 hours in total). A tagged working version after every stage keeps a fallback if time runs out. The hour estimate per stage is mine and unmeasured.
+Rejected: 3 stages with the map last (the riskiest part would have no time for fixes); map first without a catalog (stage too large, few stores to show).
+Revisit when: the 25 Dec evening checkpoint shows the plan is behind; then the cut order F9, F4b, F5b applies and any Must cut needs developer approval.
+
+## 2026-12-23 — Backup: rebuild demo data from a script, plus a manual export before submission
+Why: all data is demo (F11), so rebuilding takes minutes and costs $0. The developer confirmed it together with the security checklist. Neon's own restore features were not checked (OQ 33).
+Rejected: relying on Neon restore (free-tier availability and window unverified); scheduled automatic dumps (not needed for demo data).
+Revisit when: real data appears; then an automatic backup is required.
+
+## 2026-12-23 — Hosting: Render Free web service
+Why: the only free option in RESEARCH.md that runs a Python server and has readable terms: 750 free hours per month, sleeps after 15 minutes with about 1 minute wake-up, rollback only to the last 2 deploys. Cost $0.
+Rejected: Railway (its own docs say $1 and $5 free credit; Hobby $5/month would use the whole budget); Vercel Hobby (non-commercial, OQ 22) and Netlify (terms unread, OQ 23, Django fit unchecked); Cloudflare Pages (static only, the admin would be impossible).
+Revisit when: Render's card requirement or terms block the deploy (OQ 32), or a free host that does not sleep is found.
+
+## 2026-12-23 — Store photos are stored in the database
+Why: free hosts erase the file system on restart, so uploaded files would vanish (OQ 27). F5 needs one photo per store: 100 stores at 300 KB is about 30 MB, about 3% of Neon's 1 GB (my assumptions, the store count is unknown, OQ 1).
+Rejected: an external storage service (free limits and card requirement unchecked; a card would clash with the $5 rule); photos as static files in the repo (admin upload F6 would not work).
+Revisit when: the number of stores or photos grows into the thousands, or the 1 GB limit comes close.
+
+## 2026-12-23 — The floor map is plain SVG, not Leaflet or ExpoFP
+Why: the Must part of F4 needs only floor selection, clickable zones, highlight and a popup; zoom and pan is Should (F4b) and the first to be cut. The TZ also describes SVG polygons per floor. Zone shapes are stored as JSON, so the data still works with Leaflet later.
+Rejected: Leaflet CRS.Simple (new library, phone behaviour untested, OQ 25); ExpoFP (free limit 100 POI, ad footer, terms unread, OQ 19).
+Revisit when: the phone prototype shows small zones cannot be tapped, or F4b becomes necessary.
+
+## 2026-12-23 — Two admin roles: head admin and content admin
+Why: 10 admins are expected; least privilege is cheap with Django groups. The head admin manages admins, floors, zones and categories; the content admin manages stores and promotions. Login with username and password, no registration, failed attempts are limited (F6).
+Rejected: all admins equal (any admin could delete anything); per-store ownership (that is the tenant cabinet, Could).
+Revisit when: store owners get their own cabinet in the second stage. Who holds which role is open (OQ 35).
+
+## 2026-12-23 — Small read-only JSON endpoints; writes stay in Django admin
+Why: search and the map need data without page reloads, while all writing stays behind the admin's built-in protection. A full REST API is not needed for the MVP (the Telegram bot is Could).
+Rejected: no API at all (search would reload the page; the TZ asks for an API); full REST API (extra library and auth work in 4 days).
+Revisit when: the Telegram bot or a mobile client is built.
+
+## 2026-12-23 — Data model: store–category many-to-many, store–zones one-to-many
+Why: the developer's rules: a store can belong to several categories; a zone belongs to one store; a store can have several zones, even on different floors. Both are architecture assumptions for flexibility, not client requirements. Django creates the join table automatically.
+Rejected: one category per store (a shoe-and-clothes store would be missed by a filter); free-text tags (typos break filtering).
+Revisit when: the client's real store data has a different shape (OQ 1–2), or the empty-zone rule changes (OQ 29).
+
+## 2026-12-23 — Django monolith with PostgreSQL on Neon
+Why: Django brings an admin, login and CSRF protection, which covers most of F6 (RESEARCH 4.3, 4.8); one project and one language the developer already uses (Python, SQL); a 4-day deadline. Neon Free: 1 GB, no card, no 30-day expiry (Render's free Postgres expires after 30 days, Supabase pauses after a week).
+Rejected: Django API + React/Next.js (two projects, two deploys); Next.js full stack (the admin must be written, Vercel Hobby is non-commercial, OQ 22).
+Revisit when: the second stage needs a separate frontend or a mobile client.
+
+## 2026-12-23 — Expected load: 10 admins and 10 000 visitors
+Why: the developer cannot state concurrency; my reading is 10 000 anonymous visitors per day. With my assumptions (5 pages per visit, 10% in the peak hour, 3-minute visits) that is about 50 concurrent visitors (an assumption, not a measurement). The load is read-heavy, so the catalog can be cached.
+Rejected: designing for thousands of concurrent users (no source supports it).
+Revisit when: real traffic is measured, or the developer says 10 000 means concurrent users (OQ 37).
+
+## 2026-12-20 — PRD updated to 0.2 with the approved MoSCoW split (P1–P8)
+Why: developer approved the T5 evaluation and asked to put it into the PRD (2026-12-20 19:06); F3, F4, F5 were split into Must and Could/Should parts, F10 and F6 were made concrete, empty/loading/error states were added as a Must quality requirement, and events were set to Won't (OQ 24).
+Rejected: keeping map zoom inside Must (not tested on a phone, RESEARCH 4.1); adding a gallery to Must (no evidence).
+Revisit when: the map prototype (OQ 25) or the client's answer on events (OQ 24) changes priorities. Supplements the entry "MoSCoW classification of F1–F11 approved as a research proposal".
+
+## 2026-12-20 — MoSCoW classification of F1–F11 approved as a research proposal (PRD not changed yet)
+Why: developer confirmed the T5 evaluation (RESEARCH.md section 5) at 19:02 and asked not to touch the PRD yet; proposals P1–P8 wait for a separate go-ahead.
+Rejected: editing the PRD immediately (developer said not yet); dropping admin image upload from Must (stays Must with one image, type and size limits).
+Revisit when: map prototype (OQ 25), hosting terms (OQ 22, 23, 27) or the client's answers (OQ 24) change effort or priority.
+
+## 2026-12-20 — MallSini is dropped from the competitor analysis
+Why: The developer decided so after the official site could not be read (fetch was declined). The 5 sites analysed are the ones the developer supplied (Tashkent City Mall, Dostyk Plaza, Dubai Mall, Mall of the Emirates, Mall of Istanbul), so the "at least 5 similar projects" goal in guide/02-research.md is still met.
+Rejected: Substituting another site for MallSini (would invent a competitor the developer did not choose); using the vendor showcase text as a source (single secondary source, level C).
+Revisit when: the developer wants MallSini back and allows reading mallsini.com.
+
 ## 2026-12-17 — Demo data is flagged separately from real data
 Why: There are no real floor plans, store list or photos (OQ 1–3), so every store, map and image in the MVP is invented. The developer asked that demo data be marked apart from real data, so nobody mistakes the portfolio demo for the client's real information.
 Rejected: Mixing demo and real records without a marker: a later real import could not tell them apart.

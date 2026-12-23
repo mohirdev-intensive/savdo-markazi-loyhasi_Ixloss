@@ -5,7 +5,30 @@
 > Tokenlar va narx vositadan olinadi (Claude Code: `/cost` yoki `/usage`, Codex: `/status`, Gemini CLI: `/stats`).
 > Noma'lum bo'lsa `unknown` yoziladi, hech qachon o'ylab topilmaydi.
 
+## Byudjet qoidasi (dasturchi belgilagan, 2026-12-17)
+
+- Butun loyiha uchun AI va boshqa vositalar xarajati **jami $5.00 dan oshmasligi kerak**.
+- Pullik API, servis yoki obuna **dasturchining ruxsatisiz ishlatilmaydi**. Har bir pullik variant avval narxi bilan taklif qilinadi va ruxsat so'raladi.
+- Keyingi fazalarda (research, planning, deploy) bepul yoki limit ichidagi variantlar tanlanadi; pullik narsa (hosting, domen, tashqi API) bo'lsa, narxi `docs/RESEARCH.md` va `docs/decisions.md` da yoziladi.
+- Aniq xarajat noma'lum bo'lsa `Unknown` yoziladi. Taxminiy summa haqiqiy xarajat sifatida yozilmaydi.
+
+## Hisob holati (2026-12-17, sessiya oxiri)
+
+| Ko'rsatkich | Qiymat |
+|---|---|
+| Byudjet limiti | $5.00 |
+| Aniq ma'lum xarajat | $0.00 (hech qanday pullik API, hosting, domen yoki obuna ulanmagan va ishlatilmagan) |
+| Noma'lum xarajat | Claude sessiyasining tokenlari va narxi (bu muhitda ko'rinmadi) |
+| Qolgan byudjet | Aniq hisoblab bo'lmaydi: $5.00 − noma'lum AI xarajati. Ma'lum xarajat bo'yicha: $5.00 gacha |
+| Hisob holati | Qisman: faqat vaqt aniq qayd etilgan, tokenlar va narx Unknown |
+
+## Sessiyalar
+
 | Sana | Vosita / model | Faza | Vaqt (soat) | Tokenlar (in / out) | Narx ($) | Izoh |
 |---|---|---|---|---|---|---|
+| 2026-12-17 | Claude (Claude Code muhiti, model Sonnet 5.5) | 1 (Brainstorm) | 1.17 (14:45–15:55, sessiya jurnali bo'yicha) | Unknown / Unknown | Unknown | Tokenlar va narx bu muhitda ko'rinmadi. Claude Code da `/cost` yoki `/usage` natijasini yuboring, shunda to'ldiriladi. Kod yozilmadi, tashqi pullik servis ishlatilmadi |
+| 2026-12-20 | Claude (Claude Code muhiti, model Sonnet 5.5) | 2 (Research, Sessiya A: T1) | 17:05–18:11 (sessiya jurnali bo'yicha, taxminan 1.1 soat) | Unknown / Unknown | Unknown | Dasturchi ma'lumotiga ko'ra limitning taxminan 4% ishlatilgan (18:11 holatida; bu dollar emas, aniq narx emas). Tashqi pullik servis ishlatilmadi. Taxminan 9 sahifa o'qildi, 5 qidiruv |
+| 2026-12-20 | Claude (Claude Code muhiti, model Sonnet 5.5) | 2 (Research T2–T5, bo'limlar 6–8, PRD 0.2) | 18:11–19:06 (taxminan 0.92 soat) | Unknown / Unknown | Unknown | Pullik servis ishlatilmadi. Taxminiy sanash: shu qismda taxminan 41 qidiruv va 11 sahifa o'qildi (aniq hisob yuritilmagan). `/cost` yuborilmagan |
+| 2026-12-23 | Claude (Claude Code muhiti, model Sonnet 5.5) | 3 (Planning) | 13:46–15:51 (sessiya jurnali bo'yicha, taxminan 2.08 soat; 15:51 dan keyingi hujjat yozish vaqti hali hisoblanmagan) | Unknown / Unknown | Unknown | Pullik servis ishlatilmadi. Tokenlar va narx bu muhitda ko'rinmadi: `/cost` natijasini yuboring. |
 
-**Jami:** 0 soat · 0 token · $0
+**Jami:** 5.27 soat (1.17 + 1.1 + 0.92 + 2.08; 2026-12-23 hujjat yozish vaqti hisobga olinmagan) · tokenlar: Unknown · narx: Unknown (aniq ma'lum xarajat: $0.00 · byudjet limiti: $5.00 · dasturchi xabari: limitning ~4% ishlatilgan, 2026-12-20 18:11; keyingi o'lchov yo'q)

@@ -30,3 +30,68 @@
 - **Muqobil:** MVP ga eng yengil self-service yo'lini kiritish (masalan, do'kon egasiga o'z kartochkasini tahrirlash huquqi). Bu rollar va moderatsiyani talab qiladi, 1–2 haftaga sig'maydi.
 - **Tekshiruv savoli:** Ustuvorlik №2 MVP da bajarilmasa, birinchi versiyada ma'lumotni kim va qanday kiritadi? Nega bu hozircha qabul qilsa bo'ladigan kelishuv?
 - **Holat:** needs review
+
+## 2026-12-20 — Research rejasini PRD dan keltirib chiqarish
+- **Faza / stage:** 2 (tayyorgarlik)
+- **Qaror / vaziyat:** Research rejasida har bir savolni PRD talabiga (F4, F6...) yoki ochiq savolga (OQ 14...) bog'ladim. Siz ko'rsatgan 3 ta raqobatchiga ikkita nomzod qo'shdim, chunki qo'llanma kamida 5 ta o'xshash loyiha talab qiladi (qo'shilganlar taklif, siz tasdiqlaysiz). Faqat bepul manba va vositalar: $5 limit sababli. Dubay City Mall va MallSini nomlarini taxmin qilmadim, ularni savol qildim.
+- **Nega:** Savoli talabga bog'lanmagan tadqiqot "qiziq, lekin kerak emas" ma'lumot to'playdi va byudjet (vaqt, tokenlar) behuda ketadi. Savol qaysi qarorga xizmat qilishini bilsangiz, qachon to'xtashni ham bilasiz.
+- **Muqobil:** Qo'llanmadagi tayyor promptni berib, AI ga o'zi hamma narsani qidirtirish. Tezroq, lekin nima va nega tekshirilgani noma'lum qoladi, byudjetni boshqarib bo'lmaydi.
+- **Tekshiruv savoli:** Nega R1 (raqobatchilar) dagi har bir mezon PRD ning F-raqamiga bog'langan? Bu keyin Faza 3 da nimaga yordam beradi?
+- **Holat:** needs review
+
+## 2026-12-20 — Rasmni xarita sifatida ko'rsatish (Leaflet CRS.Simple) va bepul hostingda fayl yo'qolishi
+- **Faza / stage:** 2
+- **Qaror / vaziyat:** Qavat xaritasi uchun Leaflet ning `CRS.Simple` rejimini nomzod qildim: u ko'cha xaritasi o'rniga oddiy rasm yoki sxemani koordinatalar tizimi bilan ko'rsatadi, do'kon zonalari esa poligon bo'ladi. Shuningdek, Render Free kabi hostingda fayl tizimi doimiy emasligi sababli SQLite ma'lumoti va admin yuklagan rasmlar yo'qolishi mumkinligini topdim (OQ 27). Hali prototip qilinmagan, shuning uchun bu fikr, tasdiqlangan qaror emas.
+- **Nega:** Ichki qavat uchun yer xaritasi kerak emas, faqat "rasm + nuqtalar" kerak. Fayl tizimi qayta ishga tushganda tozalanadigan hostingda doimiy ma'lumotni faylda saqlab bo'lmaydi.
+- **Muqobil:** Qo'lda yozilgan SVG pan/zoom (kutubxonasiz, telefonda qiyin); ExpoFP bepul paketi (100 ta joy, reklama, shartlari o'qilmagan).
+- **Tekshiruv savoli:** Nega Render Free da SQLite fayliga yozilgan do'kon ma'lumoti bir kun keyin yo'qolishi mumkin, va buni qanday oldini olamiz?
+- **Holat:** needs review
+
+
+## 2026-12-23 — Monolit va tayyor admin: nega "kamroq qism" tezroq
+- **Faza / stage:** 3
+- **Qaror / vaziyat:** Stek tanlashda (Django monolit, Django API + React, Next.js) men Django monolitni tavsiya qildim va siz uni tanladingiz. Django da admin panel, login va CSRF himoyasi tayyor; boshqa variantlarda ularni o'zingiz yozasiz.
+- **Nega:** 4 kunlik muddatda eng katta xavf vaqt. Har qo'shimcha qism (alohida frontend, alohida API, ikkinchi deploy) yangi xato va yangi o'rganish yuki. Tayyor, ko'p sinalgan qism xavfsizlik uchun ham ishonchliroq: parol saqlash va CSRF ni noldan yozish xato qilish xavfi bor.
+- **Muqobil:** Next.js to'liq stek (zamonaviy, lekin admin va login qo'lda); Django API + React (TZ ga yaqin, lekin ikki loyiha).
+- **Tekshiruv savoli:** Nega admin panelni noldan yozish o'rniga Django ning tayyoriga tayandik, va bu qaysi xavfni kamaytiradi?
+- **Holat:** needs review
+
+## 2026-12-23 — Many-to-many: bog'lovchi jadval nima uchun kerak
+- **Faza / stage:** 3
+- **Qaror / vaziyat:** Do'kon bir nechta kategoriyada bo'la oladi va kategoriyada ko'p do'kon bor. Siz shu qoidani aytdingiz; men uni N:M (many-to-many) deb nomladim va `STORE_CATEGORY` bog'lovchi jadvali bilan ko'rsatdim. Do'kon→zonalar esa 1:N.
+- **Nega:** Bir ustunda ikki kategoriyani saqlab bo'lmaydi (qidirish va filtrlash buziladi). Bog'lovchi jadvalning har qatori bitta juftlik: (do'kon, kategoriya). Juftlik takrorlanmasligi uchun ikkalasi birgalikda noyob bo'ladi. Django buni `ManyToManyField` bilan o'zi yaratadi.
+- **Muqobil:** Bitta kategoriya (oddiy, lekin ikki toifali do'kon filtrda yo'qoladi); erkin matn teglar (imlo xatosi filtrni buzadi).
+- **Tekshiruv savoli:** "Poyabzal" va "Erkaklar kiyimi" kategoriyalarida bo'lgan do'kon bazada nechta qator hosil qiladi va qayerda?
+- **Holat:** needs review
+
+## 2026-12-23 — Vaqtinchalik fayl tizimi va rasmni bazada saqlash
+- **Faza / stage:** 3
+- **Qaror / vaziyat:** Bepul hostingda (Render Free) fayl tizimi doimiy emas, shuning uchun admin yuklagan rasm server qayta yonganda yo'qoladi. Siz rasmni bazada saqlashni tanladingiz.
+- **Nega:** Baza serverdan alohida (Neon), shuning uchun u yerdagi ma'lumot server qayta yonsa ham qoladi. Evaziga: rasm bazaning 1 GB limitidan joy oladi, va rasmni berish uchun qo'shimcha kod kerak. Do'kon soni kam (taxminan 30, OQ 1) va har do'konga 1 rasm bo'lgani uchun bu hozir qabul qilsa bo'ladigan kelishuv.
+- **Muqobil:** Tashqi rasm saqlash xizmati (limit va karta talabi tekshirilmagan, $5 qoidasiga to'qnashishi mumkin); rasmni repoda statik fayl qilish (admin yuklashi ishlamaydi).
+- **Tekshiruv savoli:** Nega rasmni serverdagi papkaga yozish bu hostingda ishonchsiz, va bazada saqlashning narxi nima?
+- **Holat:** needs review
+
+## 2026-12-23 — Faqat o'qiydigan JSON va so'rovlar sonini cheklash
+- **Faza / stage:** 3
+- **Qaror / vaziyat:** Qidiruv va xarita uchun kichik, faqat o'qiydigan JSON yo'llari bo'ladi; yozish (qo'shish, o'zgartirish) faqat Django admin da qoladi. Siz buni to'liq REST API o'rniga tanladingiz.
+- **Nega:** Himoya qilinadigan yozish yo'li qancha kam bo'lsa, xavf shuncha kam. Lekin ommaviy yo'l ham so'rovlar sonini cheklashni talab qiladi (AGENTS.md): aks holda kimdir uni cheksiz so'rab serverni band qiladi.
+- **Muqobil:** API umuman yo'q (qidiruv har safar sahifani yangilaydi); to'liq REST API (4 kunga ortiqcha).
+- **Tekshiruv savoli:** JSON yo'li faqat o'qiydigan bo'lsa ham, nega unga so'rovlar sonini cheklash kerak?
+- **Holat:** needs review
+
+## 2026-12-23 — "Uxlaydigan" bepul hosting va birinchi so'rov kechikishi
+- **Faza / stage:** 3
+- **Qaror / vaziyat:** Render Free 15 daqiqa trafiksiz qolsa uxlaydi (uyg'onishi taxminan 1 daqiqa), Neon baza 5 daqiqadan keyin uxlaydi. Siz tezlikdan xavotir bildirdingiz; biz uni yo'q qila olmaymiz, ochiq aytamiz va deploydan keyin o'lchaymiz.
+- **Nega:** Bepul tarif uchun to'lamaysiz, serverni doim ishlatib turish uchun pul to'lanadi. Birinchi kirgan odam uyg'otuvchi bo'ladi. Baholovchi uxlab yotgan saytni ochishi mumkin, shuning uchun README da buni aytish halol va foydali.
+- **Muqobil:** Doim ishlaydigan pullik hosting ($5 byudjetni yeydi); saytni uyg'oq tutuvchi so'rovlar (shartlar ruxsat berishi tekshirilmagan).
+- **Tekshiruv savoli:** Nega "bepul va sekin birinchi ochilish" bu loyihada qabul qilingan kelishuv, va uni qanday ochiq ko'rsatamiz?
+- **Holat:** needs review
+
+## 2026-12-23 — Vaqt cheklovida bosqichlarga bo'lish
+- **Faza / stage:** 3
+- **Qaror / vaziyat:** Bor vaqt 21–23 soat (3 ish sessiyasi). Siz 4 bosqichli rejani tanladingiz: har bosqich oxirida tegli, ishlaydigan versiya.
+- **Nega:** Vaqt tugasa ham oxirgi tegli versiya ishlaydi. Eng xavfli qism (xarita) sayqaldan oldin keladi, shunda unga tuzatish uchun vaqt qoladi. Kesish tartibi oldindan aytilgan (F9 → F4b → F5b), Must ni esa faqat siz kesasiz.
+- **Muqobil:** 3 katta bosqich (xarita oxirida, xavfli); xaritani birinchi qilish (katalogsiz ko'rsatadigan narsa kam).
+- **Tekshiruv savoli:** Nega xaritani sayqaldan oldin, aksiyalardan keyin emas, qo'yamiz?
+- **Holat:** needs review
