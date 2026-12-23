@@ -1,6 +1,6 @@
 ## Now
-Phase 4 (build), Stage 1 (0.1.0): models, admin roles, demo seed, login limiting (django-axes, proposed) and `/health` are written with 12 passing tests; the last two are not committed yet.
-Next step: developer creates Neon and Render accounts, then deploy and the first `docs/DEPLOY.md`.
+Phase 4 (build), Stage 1 (0.1.0) paused on 2026-12-23 22:53: models, admin roles, demo seed, login limiting and `/health` are done and pushed (12 tests pass); nothing is deployed and VERSION is still 0.0.0.
+Next step: developer creates Neon and Render accounts and confirms the django-axes choice (OQ 31); then deploy files, `docs/DEPLOY.md`, deploy, tests for the rest, tag v0.1.0. The developer now works in a local clone, where the prompt hook should run.
 
 ## Open
 - [ ] Developer confirms the login-limit choice: django-axes, 5 failures, 15 minutes (OQ 31)

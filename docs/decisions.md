@@ -13,6 +13,11 @@ Revisit when: <the condition that would change it>
 
 
 
+## 2026-12-23 — Maintain ai-log/raw/ by hand again (developer override, supersedes the 21:55 "stop" entry)
+Why: developer's instruction at 23:01: keep `raw/` by hand and add today's prompts. `/hooks` is not available in the cloud session, so the hook still cannot be confirmed to run there. The missing prompts from 21:55 to 23:01 were added with the same "restored" label.
+Rejected: waiting for the local hook only (it covers just the prompts typed in the local Claude Code, and the gap would stay).
+Revisit when: the local hook is confirmed to write `raw/` files; after that, entries typed in the cloud chat are the only ones that need manual copies.
+
 ## 2026-12-23 — Login attempt limiting with django-axes 9.1.1: 5 failures per IP, 15 minutes cool-off (PROPOSED, waiting for the developer's confirmation)
 Why: OQ 31 asked for a library chosen from official sources. django-axes is a Jazzband project whose own description is to track suspicious login attempts and block brute-force attacks; its docs (read 2026-12-23) say version 9 needs Python 3.11+ and Django 5.2+, which is exactly our stack. It works with the Django admin login through an authentication backend and a middleware, stores attempts in the database by default, and needs no extra service. Settings chosen by me: `AXES_FAILURE_LIMIT = 5`, `AXES_COOLOFF_TIME` = 15 minutes, lock by IP, a successful login resets the counter. A test proves it: after 5 wrong passwords even the correct password gets HTTP 429.
 Rejected: django-ratelimit-backend (its documentation lists releases only up to 2017, and it needs a replacement admin site, so I did not trust it for Django 5.2); writing our own counter (more code and more room for mistakes for a login form). django-ratelimit (decorator style) was not checked in detail; it stays a candidate for the public JSON endpoints (rate limiting there is a separate task).
