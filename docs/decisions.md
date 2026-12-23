@@ -13,6 +13,22 @@ Revisit when: <the condition that would change it>
 
 
 
+## 2026-12-23 — Model details beyond the docs: delete rules, optional start date, Uzbek locale (CONFIRMED)
+Why: ARCHITECTURE.md did not say what happens on delete. Floor→Zone is PROTECT so deleting a floor by mistake cannot silently remove its zones (checked: ProtectedError). Zone→Store and Promotion→Store are CASCADE because a zone or promotion without a store has no meaning (OQ 29). `Promotion.starts_at` is optional because PRD F8 only requires an end date; a database constraint keeps `ends_at` >= `starts_at` when both are set (checked: rejected). `LANGUAGE_CODE = "uz"` and `TIME_ZONE = "Asia/Tashkent"` so the admin and dates match the users.
+Rejected: CASCADE on floors (silent data loss); required `starts_at` (extra work for admins); English admin.
+Revisit when: the stakeholder answers OQ 29, or admins ask for different delete behaviour.
+Status: confirmed by the developer on 2026-12-23 21:27 (PROTECT on floors, CASCADE on stores, optional `starts_at`, `uz`, `Asia/Tashkent`).
+
+## 2026-12-23 — Settings from environment variables; local SQLite when DATABASE_URL is empty
+Why: secrets must never be in code (AGENTS.md section 7). `DJANGO_SECRET_KEY` has no default at all, not even in DEBUG (developer's rule, 2026-12-23 21:27): the app refuses to start without it, so local work needs a `.env` with a generated key. `DJANGO_DEBUG` is off unless switched on. `DATABASE_URL` set → PostgreSQL (Neon); empty → local SQLite, so work does not wait for a Neon account. Libraries: `dj-database-url`, `python-dotenv`, `psycopg`.
+Rejected: a secret key in settings.py (leaks into git history); PostgreSQL only (needs the account first).
+Revisit when: tests or queries behave differently on SQLite and PostgreSQL; then run tests on PostgreSQL too before every deploy.
+
+## 2026-12-23 — Django 5.2 LTS (not 6.1)
+Why: 5.2 is a long-term support release with security fixes until April 2028 (djangoproject.com/download, read 2026-12-23). 6.1 is newer but not LTS. Installed 5.2.20 on Python 3.13 without errors.
+Rejected: Django 6.1 (shorter support, fewer matching tutorials and libraries).
+Revisit when: a library we need requires 6.x, or the project outlives 2028.
+
 ## 2026-12-23 — Restore ai-log/raw/ by hand from the session journals (override of "never edit raw/")
 Why: the UserPromptSubmit hook (`scripts/log_prompt.py`) did not run in the cloud session, so `ai-log/raw/` stayed empty since 17 Dec. The script works by hand and the hook config is correct, so the cause is the runtime, not the repo (the exact cause is not proven). SUBMISSION.md asks for all prompts in `raw/`. Developer approved on 2026-12-23 16:33 ("ha").
 Rejected: leaving `raw/` empty (fails the submission checklist); fixing the hook locally (the repo is not cloned on the developer's computer, and setup time is short before the 26 Dec deadline).

@@ -95,3 +95,19 @@
 - **Muqobil:** 3 katta bosqich (xarita oxirida, xavfli); xaritani birinchi qilish (katalogsiz ko'rsatadigan narsa kam).
 - **Tekshiruv savoli:** Nega xaritani sayqaldan oldin, aksiyalardan keyin emas, qo'yamiz?
 - **Holat:** needs review
+
+## 2026-12-23 — Sozlamalar muhit o'zgaruvchilarida, maxfiy kalit kodda emas
+- **Faza / stage:** 4 (0.1.0)
+- **Qaror / vaziyat:** `settings.py` kalitni, debug rejimini va bazani `.env` / muhit o'zgaruvchilaridan oladi. Kalit bo'lmasa ilova hech qaerda (mahalliy ishda ham) ishga tushmaydi: standart qiymat yo'q. `DATABASE_URL` bo'sh bo'lsa mahalliy SQLite ishlatiladi.
+- **Nega:** Kod GitHub ga ketadi, kalit esa hech qachon. Git tarixi hamma narsani eslab qoladi, shuning uchun kalit bir marta tushsa ham uni almashtirish kerak bo'ladi. SQLite bilan Neon akkauntisiz ishlash mumkin.
+- **Muqobil:** Kalitni `settings.py` ga yozish (xavfli); faqat PostgreSQL (akkaunt kerak).
+- **Tekshiruv savoli:** Nega `DJANGO_SECRET_KEY` uchun standart qiymat qo'ymadik?
+- **Holat:** needs review
+
+## 2026-12-23 — O'chirishda nima bo'ladi: PROTECT va CASCADE
+- **Faza / stage:** 4 (0.1.0)
+- **Qaror / vaziyat:** Qavat o'chirilsa va unda zonalar bo'lsa, Django o'chirishga yo'l qo'ymaydi (PROTECT). Do'kon o'chirilsa, uning zonalari va aksiyalari birga o'chadi (CASCADE).
+- **Nega:** Qavatni adashib o'chirsangiz, bir nechta zona jimgina yo'qolmasin. Do'konsiz zona yoki aksiya esa ma'nosiz, shuning uchun ular do'kon bilan ketadi.
+- **Muqobil:** Hamma joyda CASCADE (oson, lekin ma'lumot yo'qolishi xavfi); SET_NULL (zonani do'konsiz qoldirardi, bu qoidaga zid, OQ 29).
+- **Tekshiruv savoli:** Nega qavat uchun PROTECT, do'kon uchun CASCADE?
+- **Holat:** needs review
