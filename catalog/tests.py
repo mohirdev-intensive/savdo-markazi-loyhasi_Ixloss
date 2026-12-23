@@ -1,5 +1,6 @@
 from django.contrib.auth.models import Group, User
 from django.core.management import call_command
+from django.conf import settings
 from django.test import TestCase
 
 from .models import Category, Floor, Promotion, Store, Zone
@@ -88,3 +89,38 @@ class SeedDemoTests(TestCase):
         self.assertTrue(any(s.categories.count() > 1 for s in Store.objects.all()))
         for zone in Zone.objects.all():
             self.assertEqual(len(zone.shape), 4)
+
+
+class LoginLimitTests(TestCase):
+    """Protects the login attempt limit (OQ 31): django-axes, 5 failures."""
+
+    def setUp(self):
+        self.user = User.objects.create_user("admin1", password="right-pass", is_staff=True)
+
+    def wrong_login(self):
+        return self.client.post("/admin/login/", {"username": "admin1", "password": "bad"})
+
+    def test_few_failures_do_not_lock_out(self):
+        for _ in range(2):
+            self.assertEqual(self.wrong_login().status_code, 200)  # form shown again
+        ok = self.client.post("/admin/login/", {"username": "admin1", "password": "right-pass"})
+        self.assertEqual(ok.status_code, 302)  # logged in, redirected to the admin
+
+    def test_lockout_after_limit_even_with_correct_password(self):
+        for _ in range(settings.AXES_FAILURE_LIMIT):
+            self.wrong_login()
+        locked = self.client.post("/admin/login/", {"username": "admin1", "password": "right-pass"})
+        self.assertEqual(locked.status_code, 429)
+
+
+class HealthTests(TestCase):
+    """Protects GET /health: 200 and the version from the VERSION file."""
+
+    def test_health_returns_ok_and_version(self):
+        response = self.client.get("/health")
+        self.assertEqual(response.status_code, 200)
+        expected = (settings.BASE_DIR / "VERSION").read_text(encoding="utf-8").strip()
+        self.assertEqual(response.json(), {"status": "ok", "version": expected})
+
+    def test_health_accepts_only_get(self):
+        self.assertEqual(self.client.post("/health").status_code, 405)

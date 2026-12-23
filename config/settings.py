@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
 import os
+from datetime import timedelta
 from pathlib import Path
 
 import dj_database_url
@@ -54,6 +55,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "axes",
     "catalog",
 ]
 
@@ -65,7 +67,20 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "axes.middleware.AxesMiddleware",  # must be the last entry (django-axes docs)
 ]
+
+# Login attempt limiting with django-axes (OQ 31, docs/decisions.md).
+# Axes' backend must come first so a locked-out client is refused before
+# the password is even checked.
+AUTHENTICATION_BACKENDS = [
+    "axes.backends.AxesStandaloneBackend",
+    "django.contrib.auth.backends.ModelBackend",
+]
+AXES_FAILURE_LIMIT = 5                     # failed logins before the lockout
+AXES_COOLOFF_TIME = timedelta(minutes=15)  # how long the lockout lasts
+AXES_LOCKOUT_PARAMETERS = ["ip_address"]   # lock by client IP
+AXES_RESET_ON_SUCCESS = True               # a good login clears the counter
 
 ROOT_URLCONF = "config.urls"
 
