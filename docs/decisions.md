@@ -13,6 +13,26 @@ Revisit when: <the condition that would change it>
 
 
 
+## 2026-12-23 — Zones: content admin only views, head admin creates and decides who links a new store (CONFIRMED)
+Why: developer's answer to OQ 38 (2026-12-23 21:45). This matches what `setup_roles` already does (content admin has view-only on zones; head admin has full rights). PRD F6 keeps its wording ("link to a floor and map zone"); the head admin decides how a new store gets its zone.
+Rejected: giving the content admin the right to create or change zones (would let polygons be edited by the people who only manage store text).
+Revisit when: the stakeholder answers OQ 35 (who holds which role) or the head admin becomes a bottleneck.
+
+## 2026-12-23 — Stop maintaining ai-log/raw/ by hand (developer override, supersedes the manual restoration for new prompts)
+Why: developer's instruction at 21:45: do not touch `ai-log/raw/` for now, because they are installing Claude Code on their own computer, where the prompt hook can run. Raw entries restored by hand end at 21:27 on 2026-12-23; prompts after that are only in `ai-log/sessions/` (the journal is still kept).
+Rejected: continuing manual copies (the developer said stop).
+Revisit when: the hook runs locally; then check that `ai-log/raw/` gets files automatically and note the gap in the submission.
+
+## 2026-12-23 — Admin roles as Django groups created by `setup_roles`; head admin cannot create superusers (ASSUMPTION)
+Why: PRD F6 confirmed two roles. Groups "Bosh admin" (users, floors, zones, categories) and "Kontent admin" (stores, promotions) are filled by an idempotent command `python manage.py setup_roles`, so the same permissions can be recreated on any database (also at deploy). Extra read-only permissions are an assumption: head admin can view stores and promotions; content admin can view floors, zones and categories (needed to pick a category). A head admin who may edit users could otherwise promote himself, so the user admin hides `is_superuser` and raw permissions and hides superusers from non-superusers (5 tests in `catalog/tests.py`). The question of who creates a zone for a new store is open: OQ 38.
+Rejected: roles created in a data migration (permissions do not exist yet at that point); giving the head admin full superuser rights (too wide).
+Revisit when: the stakeholder answers OQ 35 or OQ 38.
+
+## 2026-12-23 — Demo data by `seed_demo`: 3 floors, 30 stores, 8 categories, generic names (ASSUMPTION)
+Why: the real counts are unknown (OQ 1–2), so the numbers are invented and everything is `is_demo=True`. Names are generic ("Namuna Kiyim A1") so no real brand is used. The command deletes only demo rows and recreates them, so running it twice is safe and real data stays (tests check this). Zones are rectangles in a 1000×500 SVG space; three stores have two zones (one of them on another floor) to exercise the rule.
+Rejected: realistic shop names (could match real businesses); a JSON fixture (cannot delete old demo rows by itself).
+Revisit when: real plans or store lists arrive (OQ 1, 2, 28), or nicer names are wanted for screenshots.
+
 ## 2026-12-23 — Model details beyond the docs: delete rules, optional start date, Uzbek locale (CONFIRMED)
 Why: ARCHITECTURE.md did not say what happens on delete. Floor→Zone is PROTECT so deleting a floor by mistake cannot silently remove its zones (checked: ProtectedError). Zone→Store and Promotion→Store are CASCADE because a zone or promotion without a store has no meaning (OQ 29). `Promotion.starts_at` is optional because PRD F8 only requires an end date; a database constraint keeps `ends_at` >= `starts_at` when both are set (checked: rejected). `LANGUAGE_CODE = "uz"` and `TIME_ZONE = "Asia/Tashkent"` so the admin and dates match the users.
 Rejected: CASCADE on floors (silent data loss); required `starts_at` (extra work for admins); English admin.

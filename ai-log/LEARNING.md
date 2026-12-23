@@ -111,3 +111,19 @@
 - **Muqobil:** Hamma joyda CASCADE (oson, lekin ma'lumot yo'qolishi xavfi); SET_NULL (zonani do'konsiz qoldirardi, bu qoidaga zid, OQ 29).
 - **Tekshiruv savoli:** Nega qavat uchun PROTECT, do'kon uchun CASCADE?
 - **Holat:** needs review
+
+## 2026-12-23 — Rollar Django guruhlari va ruxsatlar orqali
+- **Faza / stage:** 4 (0.1.0)
+- **Qaror / vaziyat:** Ikki guruh ("Bosh admin", "Kontent admin") `setup_roles` buyrug'i bilan yaratiladi. Bosh admin foydalanuvchilarni boshqaradi, lekin boshqani superuser qila olmaydi va superuserlarni ko'rmaydi.
+- **Nega:** Foydalanuvchini tahrirlay oladigan odam o'zini ham eng yuqori huquqli qilib qo'yishi mumkin edi. Buyruq takrorlanuvchan, shuning uchun baza almashsa ham (Neon) rollar bir xil tiklanadi. Testlar buni himoya qiladi.
+- **Muqobil:** Hammaga superuser berish (xavfli); rollarni migratsiyada yaratish (ruxsatlar u paytda hali yo'q).
+- **Tekshiruv savoli:** Nega bosh adminga ham "is_superuser" maydonini yashirdik?
+- **Holat:** needs review
+
+## 2026-12-23 — Testlar xatoni topdi: bo'sh DATABASE_URL
+- **Faza / stage:** 4 (0.1.0)
+- **Qaror / vaziyat:** `.env.example` dagidek bo'sh `DATABASE_URL=` kutubxonada "baza ko'rsatilgan" deb o'qilib, sozlamani buzdi. Testlar ishga tushmaganda buni sezmasdik; endi bo'sh qiymat "berilmagan" hisoblanadi.
+- **Nega:** Bo'sh qator va umuman yo'q qiymat bir xil emas. Test yozish deploydan oldin xatoni topishga yordam beradi.
+- **Muqobil:** `.env.example` dan shu qatorni olib tashlash (xatoni yashirardi).
+- **Tekshiruv savoli:** Nega bo'sh `DATABASE_URL` va yo'q `DATABASE_URL` ni bir xil qabul qildik?
+- **Holat:** needs review
