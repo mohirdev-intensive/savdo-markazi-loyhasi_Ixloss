@@ -1,3 +1,90 @@
+from django.contrib.auth.models import Group, User
+from django.core.management import call_command
 from django.test import TestCase
 
-# Create your tests here.
+from .models import Category, Floor, Promotion, Store, Zone
+from .roles import CONTENT_ADMIN, HEAD_ADMIN
+
+
+class RolePermissionTests(TestCase):
+    """Protects the two-role rule (PRD F6): who may manage what."""
+
+    @classmethod
+    def setUpTestData(cls):
+        call_command("setup_roles", verbosity=0)
+        cls.head = User.objects.create_user("head", password="x", is_staff=True)
+        cls.head.groups.add(Group.objects.get(name=HEAD_ADMIN))
+        cls.content = User.objects.create_user("content", password="x", is_staff=True)
+        cls.content.groups.add(Group.objects.get(name=CONTENT_ADMIN))
+        cls.boss = User.objects.create_superuser("boss", password="x")
+
+    def test_setup_roles_is_repeatable(self):
+        call_command("setup_roles", verbosity=0)
+        call_command("setup_roles", verbosity=0)
+        self.assertEqual(Group.objects.count(), 2)
+
+    def test_content_admin_manages_stores_and_promotions_only(self):
+        for model in ("store", "promotion"):
+            for action in ("view", "add", "change", "delete"):
+                self.assertTrue(self.content.has_perm(f"catalog.{action}_{model}"))
+        for perm in ("catalog.add_zone", "catalog.change_floor",
+                     "catalog.add_category", "auth.add_user", "auth.change_user"):
+            self.assertFalse(self.content.has_perm(perm), perm)
+
+    def test_head_admin_manages_users_floors_zones_categories_not_stores(self):
+        for perm in ("auth.add_user", "auth.change_user", "catalog.add_floor",
+                     "catalog.change_zone", "catalog.delete_category"):
+            self.assertTrue(self.head.has_perm(perm), perm)
+        self.assertTrue(self.head.has_perm("catalog.view_store"))
+        for perm in ("catalog.add_store", "catalog.change_store", "catalog.add_promotion"):
+            self.assertFalse(self.head.has_perm(perm), perm)
+
+    def test_admin_pages_follow_the_roles(self):
+        self.client.force_login(self.content)
+        self.assertEqual(self.client.get("/admin/catalog/store/").status_code, 200)
+        self.assertEqual(self.client.get("/admin/auth/user/").status_code, 403)
+        self.client.force_login(self.head)
+        self.assertEqual(self.client.get("/admin/auth/user/").status_code, 200)
+        self.assertEqual(self.client.get("/admin/catalog/store/add/").status_code, 403)
+
+    def test_head_admin_cannot_make_superusers_or_touch_them(self):
+        self.client.force_login(self.head)
+        page = self.client.get(f"/admin/auth/user/{self.content.pk}/change/")
+        self.assertEqual(page.status_code, 200)
+        fields = page.context["adminform"].form.fields
+        self.assertNotIn("is_superuser", fields)
+        self.assertNotIn("user_permissions", fields)
+        # a superuser is not reachable at all
+        self.assertEqual(
+            self.client.get(f"/admin/auth/user/{self.boss.pk}/change/").status_code, 302
+        )
+
+
+class SeedDemoTests(TestCase):
+    """Protects F11: demo data is always marked and never mixes with real data."""
+
+    def test_seed_creates_marked_demo_data(self):
+        call_command("seed_demo", verbosity=0)
+        self.assertEqual(Floor.objects.count(), 3)
+        self.assertEqual(Store.objects.count(), 30)
+        self.assertEqual(Category.objects.count(), 8)
+        self.assertTrue(Zone.objects.count() >= 30)
+        for model in (Floor, Category, Store, Zone, Promotion):
+            self.assertFalse(model.objects.filter(is_demo=False).exists(), model)
+
+    def test_seed_is_repeatable_and_keeps_real_data(self):
+        real_floor = Floor.objects.create(name="Real floor", is_demo=False)
+        real_store = Store.objects.create(name="Real store", slug="real", is_demo=False)
+        call_command("seed_demo", verbosity=0)
+        call_command("seed_demo", verbosity=0)
+        self.assertEqual(Store.objects.filter(is_demo=True).count(), 30)
+        self.assertTrue(Floor.objects.filter(pk=real_floor.pk).exists())
+        self.assertTrue(Store.objects.filter(pk=real_store.pk).exists())
+
+    def test_store_with_several_zones_and_several_categories(self):
+        call_command("seed_demo", verbosity=0)
+        multi_floor = [s for s in Store.objects.all() if s.zones.values("floor").distinct().count() > 1]
+        self.assertTrue(multi_floor, "some store should have zones on different floors")
+        self.assertTrue(any(s.categories.count() > 1 for s in Store.objects.all()))
+        for zone in Zone.objects.all():
+            self.assertEqual(len(zone.shape), 4)

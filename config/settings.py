@@ -91,9 +91,11 @@ WSGI_APPLICATION = "config.wsgi.application"
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
 # DATABASE_URL set (Neon PostgreSQL) -> use it; empty -> local SQLite file.
+# An empty DATABASE_URL (as in .env.example) counts as "not set".
 DATABASES = {
-    "default": dj_database_url.config(
-        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
+    "default": dj_database_url.parse(
+        os.environ.get("DATABASE_URL", "").strip()
+        or f"sqlite:///{BASE_DIR / 'db.sqlite3'}"
     )
 }
 
