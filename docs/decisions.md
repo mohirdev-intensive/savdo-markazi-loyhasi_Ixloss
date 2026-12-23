@@ -13,6 +13,11 @@ Revisit when: <the condition that would change it>
 
 
 
+## 2026-12-23 — Login attempt limiting with django-axes 9.1.1: 5 failures per IP, 15 minutes cool-off (PROPOSED, waiting for the developer's confirmation)
+Why: OQ 31 asked for a library chosen from official sources. django-axes is a Jazzband project whose own description is to track suspicious login attempts and block brute-force attacks; its docs (read 2026-12-23) say version 9 needs Python 3.11+ and Django 5.2+, which is exactly our stack. It works with the Django admin login through an authentication backend and a middleware, stores attempts in the database by default, and needs no extra service. Settings chosen by me: `AXES_FAILURE_LIMIT = 5`, `AXES_COOLOFF_TIME` = 15 minutes, lock by IP, a successful login resets the counter. A test proves it: after 5 wrong passwords even the correct password gets HTTP 429.
+Rejected: django-ratelimit-backend (its documentation lists releases only up to 2017, and it needs a replacement admin site, so I did not trust it for Django 5.2); writing our own counter (more code and more room for mistakes for a login form). django-ratelimit (decorator style) was not checked in detail; it stays a candidate for the public JSON endpoints (rate limiting there is a separate task).
+Revisit when: the client IP seen behind Render's proxy is wrong (OQ 39), when office colleagues lock each other out, or when the numbers (5 / 15 minutes) need changing.
+
 ## 2026-12-23 — Zones: content admin only views, head admin creates and decides who links a new store (CONFIRMED)
 Why: developer's answer to OQ 38 (2026-12-23 21:45). This matches what `setup_roles` already does (content admin has view-only on zones; head admin has full rights). PRD F6 keeps its wording ("link to a floor and map zone"); the head admin decides how a new store gets its zone.
 Rejected: giving the content admin the right to create or change zones (would let polygons be edited by the people who only manage store text).

@@ -127,3 +127,19 @@
 - **Muqobil:** `.env.example` dan shu qatorni olib tashlash (xatoni yashirardi).
 - **Tekshiruv savoli:** Nega bo'sh `DATABASE_URL` va yo'q `DATABASE_URL` ni bir xil qabul qildik?
 - **Holat:** needs review
+
+## 2026-12-23 — Brute-force himoyasi: login urinishlarini cheklash (django-axes)
+- **Faza / stage:** 4 (0.1.0)
+- **Qaror / vaziyat:** 5 ta noto'g'ri urinishdan keyin shu IP 15 daqiqaga bloklanadi, hatto to'g'ri parol bilan ham (HTTP 429). Kutubxona: django-axes 9.1.1.
+- **Nega:** Admin paneli internetda ochiq, parolni cheksiz taxmin qilishga yo'l qo'ysak, bot uni topib oladi. Tayyor, tekshirilgan kutubxona o'zimiz yozgan hisoblagichdan xavfsizroq.
+- **Muqobil:** O'zimiz yozgan hisoblagich; django-ratelimit-backend (eskirgan ko'rindi). Render orqasidagi IP masalasi hali hal bo'lmagan (OQ 39).
+- **Tekshiruv savoli:** Nega bloklash to'g'ri parolni ham rad etadi?
+- **Holat:** needs review
+
+## 2026-12-23 — /health: bazaga tegmaydigan tekshiruv
+- **Faza / stage:** 4 (0.1.0)
+- **Qaror / vaziyat:** `GET /health` faqat "ok" va versiyani qaytaradi, bazaga murojaat qilmaydi.
+- **Nega:** Neon bazasi uxlab qolishi mumkin; sog'liq tekshiruvi shu sababli sekin yoki xato bo'lib qolmasin. Deploydan keyin shu manzil bilan versiya to'g'ri chiqqanini tekshiramiz.
+- **Muqobil:** Baza so'rovi bilan tekshirish (haqiqiy ulanishni ko'rsatadi, lekin uxlab yotgan bazani "buzilgan" deb ko'rsatishi mumkin).
+- **Tekshiruv savoli:** Nega `/health` bazaga murojaat qilmaydi?
+- **Holat:** needs review
