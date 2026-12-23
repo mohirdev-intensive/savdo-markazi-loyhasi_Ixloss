@@ -13,6 +13,11 @@ Revisit when: <the condition that would change it>
 
 
 
+## 2026-12-23 — Restore ai-log/raw/ by hand from the session journals (override of "never edit raw/")
+Why: the UserPromptSubmit hook (`scripts/log_prompt.py`) did not run in the cloud session, so `ai-log/raw/` stayed empty since 17 Dec. The script works by hand and the hook config is correct, so the cause is the runtime, not the repo (the exact cause is not proven). SUBMISSION.md asks for all prompts in `raw/`. Developer approved on 2026-12-23 16:33 ("ha").
+Rejected: leaving `raw/` empty (fails the submission checklist); fixing the hook locally (the repo is not cloned on the developer's computer, and setup time is short before the 26 Dec deadline).
+Revisit when: the repo is run in a local Claude Code where hooks fire. Then new prompts go to `raw/` automatically; the restored files stay and keep their "restored" note.
+
 ## 2026-12-23 — Four stages (0.1.0–0.4.0) in three work sessions; submission on 26 December
 Why: developer confirmed variant C and his availability: 23 Dec 5 h, 25 and 26 Dec 8–9 h each, no work on 24 or 27 Dec. The official deadline is 27 Dec, so submission is on 26 Dec (about 21–23 hours in total). A tagged working version after every stage keeps a fallback if time runs out. The hour estimate per stage is mine and unmeasured.
 Rejected: 3 stages with the map last (the riskiest part would have no time for fixes); map first without a catalog (stage too large, few stores to show).
