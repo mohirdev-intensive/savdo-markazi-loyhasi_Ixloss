@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+  <h1>Do'konlar, aksiyalar va xarita bir joyda</h1>
+  <p>Savdo markazidagi do'konlarni toping va aksiyalardan birinchi bo'lib xabardor bo'ling.</p>
+  <a class="btn" href="#kategoriyalar">Kategoriyalarni ko'rish</a>
+</section>
+
+<div class="container">
+  <section class="section" id="kategoriyalar">
+    <div class="section-head"><h2>Kategoriyalar</h2></div>
+    {% if categories %}
+      <div class="cards">
+        {% for category in categories %}
+          <article class="card">
+            <div class="icon {% cycle 'icon--blue' 'icon--orange' 'icon--dark' %}" aria-hidden="true">{{ category.name|slice:":1"|upper }}</div>
+            <h3>{{ category.name }}</h3>
+            <p>{{ category.store_count }} ta do'kon</p>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="empty">Hozircha kategoriyalar qo'shilmagan.</p>
+    {% endif %}
+  </section>
+
+  <section class="section" id="aksiyalar">
+    <div class="section-head"><h2>Joriy aksiyalar</h2></div>
+    {% if promotions %}
+      <div class="cards cards--wide">
+        {% for promo in promotions %}
+          <article class="card card--promo">
+            <p class="store">{{ promo.store.name }}</p>
+            <h3>{{ promo.title }}</h3>
+            {% if promo.terms %}<p>{{ promo.terms|truncatechars:110 }}</p>{% endif %}
+            <p class="meta">{{ promo.ends_at|date:"d.m.Y" }} gacha</p>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="empty">Hozircha faol aksiyalar yo'q.</p>
+    {% endif %}
+  </section>
+
+  <section class="section">
+    <div class="strip">
+      <div class="stats">
+        <div class="stat"><strong>{{ store_count }}</strong><span>do'kon</span></div>
+        <div class="stat"><strong>{{ floor_count }}</strong><span>qavat</span></div>
+        <div class="stat"><strong>{{ promo_count }}</strong><span>aksiya</span></div>
+      </div>
+      <div class="divider" role="presentation"></div>
+      <p class="strip-text">Har bir do'kon haqida ma'lumot, joylashuv va aksiyalar shu portalda yig'iladi.</p>
+      <a class="btn" href="#aksiyalar">Aksiyalarni ko'rish</a>
+    </div>
+  </section>
+</div>
+{% endblock %}

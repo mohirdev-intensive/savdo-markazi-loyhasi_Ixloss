@@ -1,7 +1,11 @@
+from datetime import timedelta
+
 from django.contrib.auth.models import Group, User
 from django.core.management import call_command
 from django.conf import settings
 from django.test import TestCase
+from django.utils import timezone
+from django.utils.html import escape
 
 from .models import Category, Floor, Promotion, Store, Zone
 from .roles import CONTENT_ADMIN, HEAD_ADMIN
@@ -133,3 +137,37 @@ class HealthTests(TestCase):
     def test_other_paths_still_reject_unknown_host(self):
         response = self.client.get("/admin/login/", HTTP_HOST="10.216.27.51:10000")
         self.assertEqual(response.status_code, 400)
+
+
+class HomePageTests(TestCase):
+    """Protects the public home page: it works empty, lists categories, hides non-current promotions."""
+
+    def test_empty_database_still_renders(self):
+        response = self.client.get("/")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Hozircha kategoriyalar qo'shilmagan")
+        self.assertContains(response, "Hozircha faol aksiyalar yo'q")
+
+    def test_lists_categories_and_current_promotions(self):
+        call_command("seed_demo", verbosity=0)
+        response = self.client.get("/")
+        self.assertEqual(response.status_code, 200)
+        for category in Category.objects.all():
+            self.assertContains(response, escape(category.name))
+        self.assertContains(response, "gacha")  # at least one current promotion is shown
+
+    def test_expired_and_future_promotions_are_hidden(self):
+        call_command("seed_demo", verbosity=0)
+        Promotion.objects.all().delete()
+        store = Store.objects.first()
+        today = timezone.localdate()
+        Promotion.objects.create(store=store, title="Eski aksiya", ends_at=today - timedelta(days=1))
+        Promotion.objects.create(
+            store=store, title="Kelasi aksiya",
+            starts_at=today + timedelta(days=2), ends_at=today + timedelta(days=5),
+        )
+        Promotion.objects.create(store=store, title="Joriy aksiya", ends_at=today)
+        response = self.client.get("/")
+        self.assertContains(response, "Joriy aksiya")
+        self.assertNotContains(response, "Eski aksiya")
+        self.assertNotContains(response, "Kelasi aksiya")

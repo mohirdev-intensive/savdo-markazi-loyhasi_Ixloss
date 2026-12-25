@@ -1,6 +1,11 @@
 from django.conf import settings
+from django.db.models import Count, Q
 from django.http import JsonResponse
+from django.shortcuts import render
+from django.utils import timezone
 from django.views.decorators.http import require_GET
+
+from .models import Category, Floor, Promotion, Store
 
 
 def read_version() -> str:
@@ -9,6 +14,27 @@ def read_version() -> str:
         return (settings.BASE_DIR / "VERSION").read_text(encoding="utf-8").strip()
     except OSError:
         return "unknown"
+
+
+@require_GET
+def home(request):
+    """GET /: the public home page (hero, categories, current promotions, facts).
+
+    A promotion is current when it has started (or has no start date) and
+    its end date is today or later (dates are in the Asia/Tashkent zone).
+    """
+    today = timezone.localdate()
+    current = Promotion.objects.filter(
+        Q(starts_at__isnull=True) | Q(starts_at__lte=today), ends_at__gte=today
+    )
+    context = {
+        "categories": Category.objects.annotate(store_count=Count("stores")),
+        "promotions": current.select_related("store")[:6],
+        "promo_count": current.count(),
+        "store_count": Store.objects.count(),
+        "floor_count": Floor.objects.count(),
+    }
+    return render(request, "home.html", context)
 
 
 @require_GET
