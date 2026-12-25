@@ -2,10 +2,10 @@
 
 <p align="center">
   Savdo markazi tashrif buyuruvchilari kerakli do'konni qavat xaritasi va qidiruv orqali tez topishi uchun veb-portal.<br>
-  <sub>Versiya 0.0.0 · veb · Django, PostgreSQL, SVG xarita</sub>
+  <sub>Versiya 0.1.0 · veb · Django, PostgreSQL, SVG xarita</sub>
 </p>
 
-<p align="center"><b>Holat: rejalashtirish tugadi, kod hali yozilmagan.</b> Jonli havola 0.1.0 da qo'shiladi. · <a href="#2-qism-dasturchilar-uchun">Dasturchilar uchun</a></p>
+<p align="center"><b>Holat: 0.1.0 (Stage 1) tayyor, Stage 2 (do'kon ro'yxati, qidiruv) ustida ishlanmoqda.</b> Jonli havola: <a href="https://savdo-markazi-loyhasi-ixloss.onrender.com">savdo-markazi-loyhasi-ixloss.onrender.com</a> (bepul reja: harakatsizlikdan keyin uxlaydi, birinchi ochilish taxminan 1 daqiqa). · <a href="#2-qism-dasturchilar-uchun">Dasturchilar uchun</a></p>
 
 > **Demo.** Savdo markazi, do'konlar, qavat sxemalari va rasmlar o'ylab topilgan: haqiqiy ma'lumot yo'q (`docs/OPEN_QUESTIONS.md`, OQ 1–3). Har bir demo yozuv ma'lumotda "demo" deb belgilanadi.
 
@@ -43,13 +43,30 @@ To'liq ro'yxat va muhimlik tartibi: [PRD](docs/PRD.md). MVP dan tashqarida: Tele
 
 Batafsil: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
+## Ko'rinishi
+
+![Bosh sahifa: telefon va kompyuter](docs/readme/home.png)
+
 ## Ishga tushirish
 
-Kod hali yo'q (0.0.0). Ishga tushirish yo'riqnomasi 0.1.0 da shu yerga yoziladi.
+Python 3.13 va Git kerak. Qadamlar (Windows'da `source .venv/bin/activate` o'rniga `.venv\Scripts\activate`):
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env     # DJANGO_SECRET_KEY ni to'ldiring (buyruq .env.example ichida yozilgan)
+python manage.py migrate
+python manage.py setup_roles
+python manage.py seed_demo          # 30 ta namuna do'kon
+python manage.py createsuperuser
+python manage.py runserver          # http://127.0.0.1:8000/ va /admin/
+python manage.py test               # 24 ta test
+```
 
 ## Deploy
 
-[docs/DEPLOY.md](docs/DEPLOY.md) (rollback bilan; 0.1.0 da to'ldiriladi).
+[docs/DEPLOY.md](docs/DEPLOY.md) (rollback bilan).
 
 ## Hujjatlar
 
