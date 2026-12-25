@@ -6,6 +6,8 @@ from django.conf import settings
 from django.test import TestCase
 from django.utils import timezone
 from django.utils.html import escape
+from django.db import IntegrityError, transaction
+from django.db.models import ProtectedError
 
 from .models import Category, Floor, Promotion, Store, Zone
 from .roles import CONTENT_ADMIN, HEAD_ADMIN
@@ -171,3 +173,58 @@ class HomePageTests(TestCase):
         self.assertContains(response, "Joriy aksiya")
         self.assertNotContains(response, "Eski aksiya")
         self.assertNotContains(response, "Kelasi aksiya")
+
+
+class ModelRuleTests(TestCase):
+    """Protects the data rules confirmed in docs/decisions.md (2026-12-23)."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.floor1 = Floor.objects.create(name="1-qavat", sort_order=1)
+        cls.floor2 = Floor.objects.create(name="2-qavat", sort_order=2)
+        cls.store = Store.objects.create(name="Do'kon A", slug="dokon-a")
+
+    def test_store_and_category_are_many_to_many(self):
+        kiyim = Category.objects.create(name="Kiyim", slug="kiyim")
+        sport = Category.objects.create(name="Sport", slug="sport")
+        other = Store.objects.create(name="Do'kon B", slug="dokon-b")
+        self.store.categories.set([kiyim, sport])
+        other.categories.set([sport])
+        self.assertEqual(set(self.store.categories.all()), {kiyim, sport})
+        self.assertEqual(set(sport.stores.all()), {self.store, other})
+
+    def test_store_may_have_zones_on_different_floors(self):
+        Zone.objects.create(floor=self.floor1, store=self.store)
+        Zone.objects.create(floor=self.floor2, store=self.store)
+        self.assertEqual(self.store.zones.count(), 2)
+
+    def test_zone_without_store_is_not_allowed(self):
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            Zone.objects.create(floor=self.floor1, store=None)
+
+    def test_floor_with_zones_cannot_be_deleted(self):
+        Zone.objects.create(floor=self.floor1, store=self.store)
+        with self.assertRaises(ProtectedError):
+            self.floor1.delete()
+        self.assertTrue(Floor.objects.filter(pk=self.floor1.pk).exists())
+
+    def test_deleting_a_store_removes_its_zones_and_promotions(self):
+        Zone.objects.create(floor=self.floor1, store=self.store)
+        Promotion.objects.create(store=self.store, title="X", ends_at=timezone.localdate())
+        self.store.delete()
+        self.assertEqual(Zone.objects.count(), 0)
+        self.assertEqual(Promotion.objects.count(), 0)
+
+    def test_promotion_cannot_end_before_it_starts(self):
+        today = timezone.localdate()
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            Promotion.objects.create(
+                store=self.store, title="Noto'g'ri",
+                starts_at=today, ends_at=today - timedelta(days=1),
+            )
+
+    def test_promotion_start_date_is_optional(self):
+        promo = Promotion.objects.create(
+            store=self.store, title="Boshlanishsiz", ends_at=timezone.localdate(),
+        )
+        self.assertIsNone(promo.starts_at)
