@@ -124,3 +124,12 @@ class HealthTests(TestCase):
 
     def test_health_accepts_only_get(self):
         self.assertEqual(self.client.post("/health").status_code, 405)
+
+    def test_health_works_with_private_ip_host(self):
+        # Render's health checker uses the instance's private IP as Host.
+        response = self.client.get("/health", HTTP_HOST="10.216.27.51:10000")
+        self.assertEqual(response.status_code, 200)
+
+    def test_other_paths_still_reject_unknown_host(self):
+        response = self.client.get("/admin/login/", HTTP_HOST="10.216.27.51:10000")
+        self.assertEqual(response.status_code, 400)

@@ -60,6 +60,7 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    "catalog.views.HealthCheckFirstMiddleware",  # /health before Host validation (Render health check)
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",  # serves static files; right after Security
     "django.contrib.sessions.middleware.SessionMiddleware",
