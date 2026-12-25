@@ -17,8 +17,9 @@
 | `DJANGO_ALLOWED_HOSTS` | Render bergan manzil, masalan `nom.onrender.com` | ha |
 | `DJANGO_CSRF_TRUSTED_ORIGINS` | `https://nom.onrender.com` (admin login formasi HTTPS orqasida ishlashi uchun) | ha |
 | `DATABASE_URL` | Neon "connection string" (`postgresql://...`) | ha |
-| `DJANGO_SUPERUSER_USERNAME`, `DJANGO_SUPERUSER_EMAIL`, `DJANGO_SUPERUSER_PASSWORD` | birinchi admin; birinchi kirishdan keyin o'chirib tashlang | birinchi marta |
+| `DJANGO_SUPERUSER_USERNAME`, `DJANGO_SUPERUSER_EMAIL`, `DJANGO_SUPERUSER_PASSWORD` | birinchi admin; **uchalasi ham shart**: email bo'lmasa foydalanuvchi YARATILMAYDI va build jimgina davom etadi (Django: "You must use --email with --noinput"). Build jurnalida "Superuser created successfully." qatorini tekshiring. Birinchi kirishdan keyin o'chirib tashlang | birinchi marta |
 | `SEED_DEMO` | `1` bo'lsa demo ma'lumot yaratiladi (faqat demo qatorlar almashadi, haqiqiy ma'lumotga tegmaydi) | ixtiyoriy |
+| `RESET_LOGIN_LOCKS` | `1` bo'lsa shu deploy paytida login bloklari tozalanadi (django-axes `axes_reset`). Faqat bir deploy uchun qo'ying, keyin o'chiring, aks holda har deploy himoyani nolga tushiradi | ixtiyoriy |
 
 ## Qadamlar
 
@@ -51,3 +52,9 @@
 - **Foydalanuvchi IP manzili** login cheklash uchun to'g'ri yetib keladimi, tekshirilmagan (OQ 39).
 - **Python versiyasi:** `PYTHON_VERSION` berilmasa Render o'zining standart versiyasini ishlatadi ([hujjat](https://render.com/docs/python-version)); biz testlangan 3.13 ni aniq ko'rsatamiz.
 - Render'ning Django qo'llanmasi: [render.com/docs/deploy-django](https://render.com/docs/deploy-django).
+
+## Kirish muammolari (2026-12-25 tajribasidan)
+
+- Build jurnalida `createsuperuser` bilan bog'liq qatorni qidiring: `Superuser created successfully.` (yaratildi), `WARNING: admin NOT created...` (uchta o'zgaruvchidan biri yo'q), `No DJANGO_SUPERUSER_* variables set` (hech biri berilmagan), `That username is already taken` (foydalanuvchi bor; parol o'zgaruvchisini keyin o'zgartirish parolni almashtirmaydi).
+- "Keyinroq urin" (HTTP 429): 5 ta xato urinishdan keyin 15 daqiqa blok (django-axes). Kutish yoki bitta deploy uchun `RESET_LOGIN_LOCKS=1`.
+- Jurnalda `staticfiles.W004 ... static does not exist` ogohlantirishi `static/` papkasi repoda bo'lmaganda chiqadi; `static/css` qo'shilgach yo'qoladi.

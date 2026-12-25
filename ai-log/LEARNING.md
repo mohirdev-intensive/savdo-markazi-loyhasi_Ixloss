@@ -159,3 +159,27 @@
 - **Muqobil:** Xatoni e'tiborsiz qoldirish (sayt jimgina buzilishi mumkin).
 - **Tekshiruv savoli:** `build.sh` ni ikkinchi marta ishga tushirsak nima bo'ladi va nega bu muhim?
 - **Holat:** needs review
+
+## 2026-12-25 — Oddiy CSS va "mobil birinchi" uslub
+- **Faza / stage:** 4 (0.2.0 boshi)
+- **Qaror / vaziyat:** Dizayn qo'lda yozilgan oddiy CSS bilan; avval 360 px (telefon) uchun yoziladi, keyin `min-width: 768px` bilan kompyuterga kengaytiriladi. To'rt rang CSS o'zgaruvchilarida (`--blue`, `--orange`, `--bg`, `--text`), ya'ni rangni bitta joyda o'zgartirsa bo'ladi.
+- **Nega:** Asosiy foydalanuvchi telefonda (PRD F7). Kichik ekranni birinchi yozish kamroq kod va kamroq xato beradi. Qo'shimcha vosita (Node, Tailwind) deploy'ni murakkablashtirmaydi.
+- **Muqobil:** Bootstrap (tez, lekin hamma saytga o'xshaydi), Tailwind (build bosqichi kerak).
+- **Tekshiruv savoli:** `@media (min-width: 768px)` blokida nima yoziladi va nega ekranni kichikdan boshlab yozdik?
+- **Holat:** needs review
+
+## 2026-12-25 — Rang kontrasti: to'q sariq tugmada nega oq emas, to'q matn
+- **Faza / stage:** 4 (0.2.0 boshi)
+- **Qaror / vaziyat:** `#F97316` (to'q sariq) tugmalarda matn rangi `#1F2937` (to'q), oq emas.
+- **Nega:** Matn va fon rangi o'rtasidagi kontrast WCAG AA bo'yicha oddiy matn uchun kamida 4.5:1 bo'lishi kerak. Oq matn to'q sariqda 2.80:1 beradi (o'qish qiyin), to'q matn 5.24:1. Raqamlarni skript bilan hisobladim, ko'z bilan emas.
+- **Muqobil:** Oq matn qoldirish (rasmdagi kabi chiroyli, lekin ko'zi yomon ko'radiganlarga o'qilmaydi).
+- **Tekshiruv savoli:** Kontrast nisbati nimani o'lchaydi va nega rangni "ko'zga yaxshi ko'rinyapti" deb tekshirish yetarli emas?
+- **Holat:** needs review
+
+## 2026-12-25 — Jimgina o'tkazib yuborilgan xato (`|| echo`) kirishni to'sib qo'ydi
+- **Faza / stage:** 4 (0.1.0)
+- **Qaror / vaziyat:** `build.sh` da `createsuperuser ... || echo "skipped"` bor edi. Email o'zgaruvchisi berilmagani uchun admin yaratilmadi, lekin build "muvaffaqiyatli" tugadi. Keyin 5 ta kirish urinishi django-axes tomonidan bloklandi.
+- **Nega:** Xatoni yashiradigan `|| echo` build'ni yiqitmaydi, ammo muammo keyinroq, tushunarsiz joyda chiqadi. Mahalliy takrorlab tasdiqladim: emailsiz foydalanuvchi soni 0, uchala o'zgaruvchi bilan 1 va kirish 302 beradi.
+- **Muqobil:** Skriptni xatoda to'xtatish (lekin foydalanuvchi allaqachon bo'lsa ham xato beradi) yoki email uchun standart qiymat qo'yish.
+- **Tekshiruv savoli:** Nega "xatoni yashirish" qisqa muddatda qulay, lekin keyin qimmatga tushadi? Buni qanday oldini olamiz?
+- **Holat:** needs review

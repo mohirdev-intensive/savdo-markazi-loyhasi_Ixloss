@@ -13,6 +13,26 @@ Revisit when: <the condition that would change it>
 
 
 
+## 2026-12-25 — build.sh reports a partial admin setup loudly and can clear login lockouts on request (CONFIRMED by the developer: "build.sh ni tuzat")
+Why: the live site had no admin user and the developer was locked out by django-axes. The Render build log of commit 42d7720 shows no `createsuperuser` line at all, which means `DJANGO_SUPERUSER_USERNAME` or `_PASSWORD` was missing in that build. Locally, with the email missing, Django refuses to create the user (`You must use --email with --noinput`) and the old `|| echo` hid it. Now: nothing set prints a note; a partial set prints a WARNING naming the three variables; all three run `createsuperuser` and a failure (for example "username already taken") prints Django's own message plus a note, without failing the build. New `RESET_LOGIN_LOCKS=1` runs `axes_reset` during that deploy (Render Free's shell access was not verified, so a redeploy is the only unlock path I know). Tested locally in five cases; after the reset the correct password signs in (302) where it had been refused (429).
+Rejected: a default email such as admin@example.com (it would hide that a variable is missing); resetting locks on every deploy (it would silently weaken the login limit); failing the build when the admin step fails (an existing user would break every redeploy).
+Revisit when: Render Free's shell turns out to be available, or the admin accounts are created in another way.
+
+## 2026-12-25 — Page background: a warm tint instead of #F8FAFC (CONFIRMED, supersedes the background value in the front-end entry below)
+Why: the developer compared four screenshots (current, soft blue-grey, blue hero, warm) and chose the warm one "a little deeper, not much" at 21:22. Values: `--bg` #FFF1E3, hero gradient from #FFE2C2 to `--bg`, cards stay white so they stand out from the page. Contrast computed by script: text 13.2:1, muted text 5.6:1 (5.3:1 at the top of the hero), blue headings 9.3:1; all above the 4.5:1 minimum.
+Rejected: the soft blue-grey background and the blue hero (the hero would merge with the blue header).
+Revisit when: the stakeholder supplies brand colours (OQ 40).
+
+## 2026-12-25 — Home page `/` composed from the mockup: hero, category cards, current promotions, facts strip (ASSUMPTION)
+Why: the mockup (`docs/design/reference-mockup.png`) gives layout only; its labels ("Background", "Text") are palette roles, not content. So the section contents are mine: categories and promotions are read from the database, the hero wording and the strip text are placeholders. A promotion is "current" when it has started (or has no start date) and ends today or later, in Asia/Tashkent. Menu links point to sections of this page because the store list, search, map and store card do not exist yet.
+Rejected: menu links to pages that are not built (they would answer 404 on the live site).
+Revisit when: Stage 2 adds the store list, search and store card (the menu then points to them) and the developer confirms the texts (OQ 40).
+
+## 2026-12-25 — Front end: plain hand-written CSS, mobile first, four-colour palette, layout from the developer's mockup (CONFIRMED)
+Why: the developer chose plain CSS at 21:08 and gave the palette: main #1E3A8A, accent #F97316, background #F8FAFC, text #1F2937, with a mockup to follow (blue top bar, centred hero, cards, dark footer). Plain CSS adds no build step on Render and keeps the "premium" look (PRD) in our hands. Details I chose and the developer has not yet seen: dark text on orange buttons, because white on #F97316 is 2.80:1 (below the WCAG AA 4.5:1) while #1F2937 on it is 5.24:1 (ratios computed by script on 2026-12-25; every other pair is above 5.7:1); a system font stack, so no external font request (helps the Lighthouse >= 80 target); one small JS file only for the phone menu, which stays visible without JavaScript. Checked in Chrome at 360 px and 1280 px: no horizontal scroll, no failed requests.
+Rejected: Bootstrap (every site looks alike, hard to get the "premium" look); Tailwind (needs a Node build step in the deploy, more to explain and to break with 2 working days left).
+Revisit when: the stakeholder supplies a logo or brand colours (OQ 40), or Lighthouse on the live site shows that CSS or fonts hurt the 80 target.
+
 ## 2026-12-25 — HTTPS redirect and HSTS stay off until Render's proxy behaviour is verified (ASSUMPTION)
 Why: `manage.py check --deploy` reports only two warnings, W008 (`SECURE_SSL_REDIRECT`) and W004 (`SECURE_HSTS_SECONDS`). Both depend on Django knowing that the request came over HTTPS. Behind Render's TLS proxy that is not verified (OQ 39). If it is wrong, a redirect would loop forever and HSTS cannot be undone for browsers that saw it. Session and CSRF cookies are already `Secure` when DEBUG is off, and `DJANGO_CSRF_TRUSTED_ORIGINS` lets the HTTPS admin login pass the CSRF origin check.
 Rejected: turning the redirect on now (risk of a redirect loop on the live site); `SECURE_PROXY_SSL_HEADER` now (it trusts a header that has not been checked).
