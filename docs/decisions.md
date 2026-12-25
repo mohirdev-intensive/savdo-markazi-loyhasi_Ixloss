@@ -13,6 +13,16 @@ Revisit when: <the condition that would change it>
 
 
 
+## 2026-12-25 — HTTPS redirect and HSTS stay off until Render's proxy behaviour is verified (ASSUMPTION)
+Why: `manage.py check --deploy` reports only two warnings, W008 (`SECURE_SSL_REDIRECT`) and W004 (`SECURE_HSTS_SECONDS`). Both depend on Django knowing that the request came over HTTPS. Behind Render's TLS proxy that is not verified (OQ 39). If it is wrong, a redirect would loop forever and HSTS cannot be undone for browsers that saw it. Session and CSRF cookies are already `Secure` when DEBUG is off, and `DJANGO_CSRF_TRUSTED_ORIGINS` lets the HTTPS admin login pass the CSRF origin check.
+Rejected: turning the redirect on now (risk of a redirect loop on the live site); `SECURE_PROXY_SSL_HEADER` now (it trusts a header that has not been checked).
+Revisit when: after the first deploy, once the real request headers on Render are known (then set the header, the redirect and a small HSTS value, and re-run `check --deploy`).
+
+## 2026-12-25 — Deploy tooling: gunicorn, WhiteNoise, an errexit `build.sh`, Python 3.13
+Why: Django's own `runserver` is for development only, so production runs `gunicorn config.wsgi:application` (Render's Django guide uses the same pattern). Static files are served by WhiteNoise from the same process, so no extra static host is needed; `CompressedStaticFilesStorage` (not the hashed Manifest variant) so tests and local runs work without `collectstatic`. `build.sh` uses `set -o errexit`: a failed migration stops the deploy and the old version keeps running. It also runs `setup_roles`, and optionally creates the first admin and the demo data from environment variables. `PYTHON_VERSION=3.13` because the tests ran on 3.13; Render's default is a newer version that was not tested here. Checked locally: the script ran twice without errors, gunicorn served `/health` (200), the admin CSS (200) and refused an unknown host (400), and all 12 tests pass.
+Rejected: serving static files from a second service (more to set up); an interactive `createsuperuser` (the Free plan's shell access was not verified); no Python pin (Render's default may change under us).
+Revisit when: the first deploy on Render shows something different from these local checks.
+
 ## 2026-12-23 — Maintain ai-log/raw/ by hand again (developer override, supersedes the 21:55 "stop" entry)
 Why: developer's instruction at 23:01: keep `raw/` by hand and add today's prompts. `/hooks` is not available in the cloud session, so the hook still cannot be confirmed to run there. The missing prompts from 21:55 to 23:01 were added with the same "restored" label.
 Rejected: waiting for the local hook only (it covers just the prompts typed in the local Claude Code, and the gap would stay).

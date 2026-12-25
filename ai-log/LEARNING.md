@@ -143,3 +143,19 @@
 - **Muqobil:** Baza so'rovi bilan tekshirish (haqiqiy ulanishni ko'rsatadi, lekin uxlab yotgan bazani "buzilgan" deb ko'rsatishi mumkin).
 - **Tekshiruv savoli:** Nega `/health` bazaga murojaat qilmaydi?
 - **Holat:** needs review
+
+## 2026-12-25 — Ishlab chiqarish serveri: gunicorn va WhiteNoise
+- **Faza / stage:** 4 (0.1.0)
+- **Qaror / vaziyat:** Saytni `runserver` emas, `gunicorn` ishga tushiradi; statik fayllarni (admin CSS) WhiteNoise shu jarayonning o'zidan beradi.
+- **Nega:** `runserver` faqat ishlab chiqish uchun, bir vaqtda ko'p so'rovni ko'tarmaydi va xavfsizlik uchun mo'ljallanmagan. Bepul hostingda alohida statik server qo'yish ortiqcha murakkablik. Mahalliy sinov: gunicorn `/health` va admin CSS ni berdi, noto'g'ri `Host` ni 400 bilan rad etdi.
+- **Muqobil:** Alohida statik hosting (CDN); `runserver` (xavfli).
+- **Tekshiruv savoli:** Nega `runserver` ni ishlab chiqarishda ishlatmaymiz?
+- **Holat:** needs review
+
+## 2026-12-25 — build.sh: xato bo'lsa deploy to'xtaydi
+- **Faza / stage:** 4 (0.1.0)
+- **Qaror / vaziyat:** `build.sh` boshida `set -o errexit` bor: birorta buyruq xato bersa, skript to'xtaydi va yangi versiya ishga tushmaydi.
+- **Nega:** Migratsiya yarim yo'lda xato bersa, sayt buzuq holda yuqoriga chiqmasligi kerak; eski ishlaydigan versiya turaveradi.
+- **Muqobil:** Xatoni e'tiborsiz qoldirish (sayt jimgina buzilishi mumkin).
+- **Tekshiruv savoli:** `build.sh` ni ikkinchi marta ishga tushirsak nima bo'ladi va nega bu muhim?
+- **Holat:** needs review
