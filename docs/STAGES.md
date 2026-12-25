@@ -22,20 +22,20 @@ Jami 21–23 soat. Dasturchi aytgan "50 soat" 25–26-dekabr kunlariga tegishli 
 **Maqsad:** ishlaydigan Django ilova Render da jonli havolada; admin orqali demo do'konlar boshqariladi. Keyingi hamma narsa shu asosda quriladi.
 
 **Vazifalar:**
-- [ ] Django loyiha asosi, `.env.example`, Neon ulanishi muhit o'zgaruvchisi orqali
-- [ ] Modellar va migratsiyalar (FLOOR, ZONE, STORE, CATEGORY, PROMOTION; N:M bog'lanish)
-- [ ] Admin: ikki rol (bosh admin, kontent admin) guruhlar orqali; `is_demo` adminda ko'rinadi
-- [ ] Demo-ma'lumot skripti (3 qavat, taxminan 30 soxta do'kon, zonalar; hammasi demo deb belgilanadi, F11, OQ 1–2)
-- [ ] Login urinishlarini cheklash (kutubxona tanlanadi va sababi yoziladi, OQ 31)
-- [ ] `GET /health` (200 va versiya)
-- [ ] Render va Neon akkauntlari; deploy; Render karta talabini tekshirish (OQ 32)
-- [ ] `docs/DEPLOY.md` birinchi versiyasi (rollback: oxirgi 2 deploy gacha)
-- [ ] Testlar: modellar va qoidalar (N:M, zona qoidasi), `/health`, ruxsatlar (kontent admin cheklovi)
+- [x] Django loyiha asosi, `.env.example`, Neon ulanishi muhit o'zgaruvchisi orqali
+- [x] Modellar va migratsiyalar (FLOOR, ZONE, STORE, CATEGORY, PROMOTION; N:M bog'lanish)
+- [x] Admin: ikki rol (bosh admin, kontent admin) guruhlar orqali; `is_demo` adminda ko'rinadi
+- [x] Demo-ma'lumot skripti (3 qavat, taxminan 30 soxta do'kon, zonalar; hammasi demo deb belgilanadi, F11, OQ 1–2)
+- [x] Login urinishlarini cheklash (kutubxona tanlanadi va sababi yoziladi, OQ 31)
+- [x] `GET /health` (200 va versiya)
+- [x] Render va Neon akkauntlari; deploy; Render karta talabini tekshirish (OQ 32)
+- [x] `docs/DEPLOY.md` birinchi versiyasi (rollback: oxirgi 2 deploy gacha)
+- [x] Testlar: modellar va qoidalar (N:M, zona qoidasi), `/health`, ruxsatlar (kontent admin cheklovi)
 
 **Tayyor deb hisoblanadi (Definition of Done):**
 - [ ] Jonli havolada `/health` 200 va versiyani qaytaradi
 - [ ] Admin orqali do'kon qo'shish va zonaga bog'lash ishlaydi
-- [ ] Testlar o'tadi
+- [x] Testlar o'tadi
 - [ ] VERSION = 0.1.0, CHANGELOG yozildi, `git tag -a v0.1.0`
 
 **Agar vaqt qolsa (shartli):** xarita prototipi: bitta qavat SVG, bosiladigan zona va ma'lumot oynasi (OQ 25). Qolmasa, 25-dekabrga o'tadi.

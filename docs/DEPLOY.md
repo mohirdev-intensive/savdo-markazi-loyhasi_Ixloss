@@ -1,7 +1,7 @@
 # Deploy
 
 > Faza 5. Boshqa odam shu fayl bo'yicha loyihani noldan ishga tushira olishi kerak.
-> **Holat: birinchi versiya (2026-12-25), hali deploy qilinmagan.** Render va Neon ekranlaridagi aniq tugma nomlari tekshirilmagan; ular "TEKSHIRILMAGAN" deb belgilangan va birinchi deploy paytida to'g'rilanadi.
+> **Holat: 2026-12-25 da birinchi marta deploy qilindi** (https://savdo-markazi-loyhasi-ixloss.onrender.com). Tekshirilgan: `./build.sh`, `gunicorn config.wsgi:application`, `/health`, bosh sahifa Neon bazasidan ma'lumot o'qiydi. Render va Neon ekranlaridagi ayrim tugma nomlari to'liq tekshirilmagan: ular "TEKSHIRILMAGAN" deb qoldirilgan.
 
 - **Jonli havola:** hali yo'q
 - **Hosting:** Render (Free web service) + Neon (Free PostgreSQL)
@@ -42,6 +42,7 @@
 ## Zaxira nusxa
 
 - Demo ma'lumotni `SEED_DEMO=1` bilan qayta yaratish mumkin.
+- Neon: dasturchi aytishicha bepul rejada bazani oxirgi 6 soat ichidagi holatga tiklash mumkin (rasmiy hujjat bilan tekshirilmagan, OQ 33). Undan eski ma'lumot uchun qo'lda eksport kerak.
 - Topshirishdan oldin bazani qo'lda eksport qiling (masalan `pg_dump` bilan; TEKSHIRILMAGAN: Neon bilan aniq buyruq). Fayl ichida ma'lumot bor, uni **repoga qo'shmang**.
 
 ## Ma'lum cheklovlar va tekshirilmagan narsalar
@@ -58,3 +59,7 @@
 - Build jurnalida `createsuperuser` bilan bog'liq qatorni qidiring: `Superuser created successfully.` (yaratildi), `WARNING: admin NOT created...` (uchta o'zgaruvchidan biri yo'q), `No DJANGO_SUPERUSER_* variables set` (hech biri berilmagan), `That username is already taken` (foydalanuvchi bor; parol o'zgaruvchisini keyin o'zgartirish parolni almashtirmaydi).
 - "Keyinroq urin" (HTTP 429): 5 ta xato urinishdan keyin 15 daqiqa blok (django-axes). Kutish yoki bitta deploy uchun `RESET_LOGIN_LOCKS=1`.
 - Jurnalda `staticfiles.W004 ... static does not exist` ogohlantirishi `static/` papkasi repoda bo'lmaganda chiqadi; `static/css` qo'shilgach yo'qoladi.
+- Neon: `DATABASE_URL` uchun to'g'ridan-to'g'ri (direct) ulanish qatorini oling (hostda `-pooler` bo'lmasin). Neon hujjatiga ko'ra pooled ulanishda migratsiyalar xato berishi mumkin.
+- Render domeni faqat harf, raqam va `-` dan iborat (`_` bo'lmaydi). `DJANGO_ALLOWED_HOSTS` ga faqat domen yoziladi (`https://` siz), `DJANGO_CSRF_TRUSTED_ORIGINS` ga `https://` bilan.
+- Render sog'liq tekshiruvi ichki IP bilan keladi; `/health` Host tekshiruvidan oldin javob beradi (docs/decisions.md).
+- Login tugmasini bosgach "CSRF verification failed" (HTTP 403) chiqsa: `DJANGO_CSRF_TRUSTED_ORIGINS` noto'g'ri yoki bo'sh. U `https://` + to'liq domen bo'lishi kerak (mahalliy sinovda to'g'ri qiymat bilan forma qabul qilindi, noto'g'ri yoki bo'sh qiymat bilan 403 chiqdi). Render proksi orqasida Django so'rovni HTTP deb ko'radi, shuning uchun brauzer yuborgan `Origin: https://...` shu ro'yxat bo'yicha tekshiriladi. Sahifa ochilib, faqat login 403 bersa sabab shu; butun sayt 400 bersa `DJANGO_ALLOWED_HOSTS`.

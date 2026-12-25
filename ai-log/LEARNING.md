@@ -110,7 +110,7 @@
 - **Nega:** Qavatni adashib o'chirsangiz, bir nechta zona jimgina yo'qolmasin. Do'konsiz zona yoki aksiya esa ma'nosiz, shuning uchun ular do'kon bilan ketadi.
 - **Muqobil:** Hamma joyda CASCADE (oson, lekin ma'lumot yo'qolishi xavfi); SET_NULL (zonani do'konsiz qoldirardi, bu qoidaga zid, OQ 29).
 - **Tekshiruv savoli:** Nega qavat uchun PROTECT, do'kon uchun CASCADE?
-- **Holat:** needs review
+- **Holat:** understood (2026-12-25: dasturchi o'z so'zlari bilan to'g'ri tushuntirdi: PROTECT xaritani buzishdan, CASCADE egasiz zonalardan saqlaydi)
 
 ## 2026-12-23 — Rollar Django guruhlari va ruxsatlar orqali
 - **Faza / stage:** 4 (0.1.0)
