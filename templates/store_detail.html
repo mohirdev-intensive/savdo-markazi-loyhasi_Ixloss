@@ -31,6 +31,7 @@
         <dt>{% t "store.telegram" %}</dt>
         <dd>{% if store.telegram_url %}<a href="{{ store.telegram_url }}" rel="noopener noreferrer" target="_blank">{{ store.telegram_url }}</a>{% else %}<span class="muted">{% t "store.no_info" %}</span>{% endif %}</dd>
       </dl>
+      {% if zones %}<p><a class="btn" href="{% url 'floor_map' %}?store={{ store.slug|urlencode }}">{% t "store.show_on_map" %}</a></p>{% endif %}
     </div>
 
     {% if has_photo %}

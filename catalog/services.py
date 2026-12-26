@@ -59,3 +59,49 @@ def search_stores(query: str = "", category=None) -> list:
         return normalize(" ".join(names))
 
     return [store for store in found if all(term in haystack(store) for term in terms)]
+
+
+# Floor plans share one coordinate space (ASSUMPTION, docs/decisions.md).
+PLAN_WIDTH, PLAN_HEIGHT = 1000, 500
+
+
+def parse_shape(shape):
+    """Validate a zone shape and return a list of (x, y) tuples, or None.
+
+    A shape is a list of at least three [x, y] numbers inside the plan.
+    Anything else (empty, text, nested junk) is refused, so the map page never
+    puts unchecked admin input into the SVG.
+    """
+    if not isinstance(shape, list) or len(shape) < 3:
+        return None
+    points = []
+    for item in shape:
+        if not (isinstance(item, (list, tuple)) and len(item) == 2):
+            return None
+        x, y = item
+        if any(isinstance(v, bool) or not isinstance(v, (int, float)) for v in (x, y)):
+            return None
+        if not (0 <= x <= PLAN_WIDTH and 0 <= y <= PLAN_HEIGHT):
+            return None
+        points.append((x, y))
+    return points
+
+
+def zone_geometry(shape):
+    """Return the SVG numbers of a zone, or None for a bad shape.
+
+    Everything is returned as ready text with a decimal POINT. The site
+    language is Uzbek, and Django would print 255.5 as "255,5" in a template,
+    which is not a valid SVG number and silently breaks the drawing.
+    """
+    points = parse_shape(shape)
+    if points is None:
+        return None
+    cx = sum(x for x, _ in points) / len(points)
+    cy = sum(y for _, y in points) / len(points)
+    return {
+        "points": " ".join(f"{x:g},{y:g}" for x, y in points),
+        "cx": f"{cx:.1f}",
+        "cy": f"{cy:.1f}",
+        "marker_y": f"{cy - 34:.1f}",
+    }

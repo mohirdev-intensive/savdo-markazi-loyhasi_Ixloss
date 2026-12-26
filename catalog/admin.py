@@ -9,6 +9,7 @@ from django.utils.html import format_html
 
 from .images import MAX_PHOTO_BYTES, read_photo
 from .models import Category, Floor, Promotion, Store, Zone
+from .services import PLAN_HEIGHT, PLAN_WIDTH, parse_shape
 
 admin.site.site_header = "Savdo markazi: boshqaruv paneli"
 admin.site.site_title = "Savdo markazi"
@@ -113,8 +114,29 @@ class StoreAdmin(admin.ModelAdmin):
         return super().get_queryset(request).defer("photo_data").prefetch_related("categories")
 
 
+class ZoneAdminForm(forms.ModelForm):
+    class Meta:
+        model = Zone
+        fields = "__all__"
+        help_texts = {
+            "shape": f"Kamida 3 nuqta, har biri [x, y], 0 ≤ x ≤ {PLAN_WIDTH}, 0 ≤ y ≤ {PLAN_HEIGHT}. "
+                     "Masalan: [[20,30],[170,30],[170,230],[20,230]]. Bo'sh qoldirsa zona xaritada chizilmaydi.",
+        }
+
+    def clean_shape(self):
+        shape = self.cleaned_data.get("shape")
+        if shape in (None, [], ""):
+            return []
+        if parse_shape(shape) is None:
+            raise ValidationError(
+                f"Shakl noto'g'ri: kamida 3 ta [x, y] nuqta, sonlar 0..{PLAN_WIDTH} va 0..{PLAN_HEIGHT} oralig'ida."
+            )
+        return shape
+
+
 @admin.register(Zone)
 class ZoneAdmin(admin.ModelAdmin):
+    form = ZoneAdminForm
     list_display = ("label", "store", "floor", "is_demo")
     list_filter = ("floor", "is_demo")
     search_fields = ("label", "store__name")

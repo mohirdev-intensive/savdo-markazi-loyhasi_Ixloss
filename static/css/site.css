@@ -264,3 +264,31 @@ a { color: var(--blue); }
 
 /* <button class="btn"> must look like <a class="btn"> */
 button.btn { font: inherit; font-weight: 700; border: 0; cursor: pointer; }
+
+/* ---------- Stage 3: floor map ---------- */
+.map-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 0.5rem; }
+.floor-map { display: block; width: 100%; height: auto; }
+.floor-map .zone polygon { fill: #DCE6FA; stroke: var(--blue); stroke-width: 3; cursor: pointer; transition: fill 0.15s; }
+.floor-map .zone:hover polygon, .floor-map .zone:focus polygon { fill: #BFD0F5; }
+.floor-map .zone:focus { outline: none; }
+.floor-map .zone:focus-visible polygon { stroke: var(--text); stroke-width: 6; }
+.floor-map .zone.is-selected polygon { fill: var(--orange); stroke: var(--text); stroke-width: 5; }
+.floor-map .zone-label { font: 600 24px sans-serif; fill: var(--text); pointer-events: none; }
+.floor-map .marker { fill: var(--text); stroke: #fff; stroke-width: 4; pointer-events: none; }
+.legend { display: flex; flex-wrap: wrap; gap: 1rem; list-style: none; padding: 0; margin: 0.5rem 0 1rem; font-size: 0.875rem; color: var(--muted); }
+.swatch { display: inline-block; width: 14px; height: 14px; margin-right: 0.4rem; vertical-align: -2px; border-radius: 3px; background: #DCE6FA; border: 2px solid var(--blue); }
+.swatch--selected { background: var(--orange); border-color: var(--text); }
+.map-popup { background: var(--card); border: 1px solid var(--border); border-left: 4px solid var(--orange); border-radius: 12px; padding: 1rem; margin-bottom: 1.5rem; }
+.map-popup[hidden] { display: none; }
+.map-popup h2 { font-size: 1.125rem; color: var(--blue); margin-bottom: 0.25rem; }
+.map-popup p { margin-bottom: 0.5rem; }
+.map-note { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem 1rem; margin-bottom: 0.75rem; }
+.map-note a { color: var(--blue); font-weight: 600; }
+.map-list { display: grid; gap: 0.5rem; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); list-style: none; padding: 0; margin: 0; }
+.map-list a {
+  display: block; padding: 0.7rem 0.9rem; min-height: 44px; background: var(--card);
+  border: 1px solid var(--border); border-radius: 8px; color: var(--text); text-decoration: none;
+}
+.map-list a:hover { border-color: var(--blue); }
+.map-list a.is-active { border-color: var(--orange); border-width: 2px; font-weight: 700; }
+.map-list a:focus-visible, .zone:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }

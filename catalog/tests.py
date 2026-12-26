@@ -14,7 +14,7 @@ from django.db.models import ProtectedError
 from .images import MAX_PHOTO_BYTES, sniff_image_type
 from .models import Category, Floor, Promotion, Store, Zone
 from .roles import CONTENT_ADMIN, HEAD_ADMIN
-from .services import normalize, search_stores
+from .services import normalize, parse_shape, search_stores, zone_geometry
 from .texts import TEXTS, get_text
 
 
@@ -581,3 +581,160 @@ class DemoBannerTests(TestCase):
         cache.clear()
         self.assertContains(self.client.get("/"), "demo-banner")
         self.assertContains(self.client.get("/stores/yoq/"), "demo-banner", status_code=404)
+
+
+SQUARE = [[20, 30], [170, 30], [170, 230], [20, 230]]
+SQUARE_2 = [[200, 30], [350, 30], [350, 230], [200, 230]]
+
+
+class ShapeTests(TestCase):
+    """Protects the map: only a valid polygon ever reaches the SVG."""
+
+    def test_valid_square(self):
+        self.assertEqual(len(parse_shape(SQUARE)), 4)
+        geometry = zone_geometry(SQUARE)
+        self.assertEqual(geometry["points"], "20,30 170,30 170,230 20,230")
+        self.assertEqual((geometry["cx"], geometry["cy"], geometry["marker_y"]), ("95.0", "130.0", "96.0"))
+
+    def test_bad_shapes_are_refused(self):
+        bad = [
+            None, [], "x", {"a": 1}, [[1, 2], [3, 4]], [[1, 2], [3, 4], [5]],
+            [[1, 2], [3, 4], ["5", 6]], [[1, 2], [3, 4], [True, 6]],
+            [[1, 2], [3, 4], [5001, 6]], [[1, 2], [3, 4], [-1, 6]],
+            [[1, 2], [3, 4], [5, 501]], [[1, 2], [3, 4], [5, 6, 7]],
+            [[1, 2], [3, 4], ['" onload="x', 6]],
+        ]
+        for shape in bad:
+            self.assertIsNone(parse_shape(shape), shape)
+            self.assertIsNone(zone_geometry(shape), shape)
+
+
+class MapTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.f1 = Floor.objects.create(name="1-qavat", sort_order=1)
+        cls.f2 = Floor.objects.create(name="2-qavat", sort_order=2)
+        cls.cat = Category.objects.create(name="Poyabzal", slug="xarita-poyabzal")
+        cls.a = make_store("Qadam", "qadam", cls.cat)
+        cls.b = make_store("Lola", "lola")
+        cls.c = make_store("Yolg'iz", "yolgiz")  # a store with no zone at all
+        cls.za = Zone.objects.create(floor=cls.f1, store=cls.a, label="1-A1", shape=SQUARE)
+        cls.zb = Zone.objects.create(floor=cls.f1, store=cls.b, label="1-A2", shape=SQUARE_2)
+        cls.za2 = Zone.objects.create(floor=cls.f2, store=cls.a, label="2-A1", shape=SQUARE)
+
+    def test_default_floor_is_the_first_and_all_zones_are_drawn(self):
+        response = self.client.get("/map/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["floor"], self.f1)
+        self.assertContains(response, 'points="20,30 170,30 170,230 20,230"')
+        self.assertContains(response, 'href="/stores/qadam/"')
+        self.assertContains(response, 'href="/stores/lola/"')
+        self.assertNotContains(response, "is-selected")
+        self.assertContains(response, "hidden")  # popup starts hidden
+
+    def test_selected_store_is_highlighted_and_others_are_not(self):
+        response = self.client.get("/map/", {"store": "qadam"})
+        items = {item["store"].slug: item["selected"] for item in response.context["drawn"]}
+        self.assertEqual(items, {"qadam": True, "lola": False})
+        self.assertContains(response, "is-selected", count=1)
+        self.assertContains(response, 'class="marker"')
+        # Uzbek locale must not turn SVG numbers into "95,0" (a real bug found in the browser)
+        self.assertContains(response, 'cx="95.0" cy="96.0"')
+        self.assertNotRegex(response.content.decode(), r'(cx|cy|x|y)="\d+,\d')
+        self.assertContains(response, "Joylashuvi: 1-qavat, 1-A1, 2-qavat, 2-A1")
+
+    def test_store_on_another_floor_opens_its_own_floor(self):
+        response = self.client.get("/map/", {"store": "qadam", "floor": self.f2.pk})
+        self.assertEqual(response.context["floor"], self.f2)
+        self.assertEqual([i["store"].slug for i in response.context["drawn"] if i["selected"]], ["qadam"])
+
+    def test_note_when_selected_store_is_not_on_this_floor(self):
+        response = self.client.get("/map/", {"store": "lola", "floor": self.f2.pk})
+        self.assertContains(response, "bu qavatda emas")
+        self.assertContains(response, f"?floor={self.f1.pk}&amp;store=lola")
+        self.assertNotContains(response, "is-selected")
+
+    def test_store_without_zone_gets_a_clear_message(self):
+        response = self.client.get("/map/", {"store": "yolgiz"})
+        self.assertContains(response, "xaritada joy belgilanmagan")
+        self.assertNotContains(response, "is-selected")
+
+    def test_bad_parameters_are_ignored(self):
+        for params in ({"floor": "abc"}, {"floor": "9999"}, {"store": "yoq"}, {"floor": "-1", "store": "<x>"}):
+            response = self.client.get("/map/", params)
+            self.assertEqual(response.status_code, 200, params)
+            self.assertEqual(response.context["floor"], self.f1, params)
+
+    def test_list_fallback_links_every_store_of_the_floor(self):
+        response = self.client.get("/map/", {"floor": self.f1.pk})
+        self.assertEqual([s.name for s in response.context["stores_here"]], ["Lola", "Qadam"])
+        self.assertContains(response, f"?floor={self.f1.pk}&amp;store=qadam")
+
+    def test_zone_with_a_bad_shape_is_listed_but_not_drawn(self):
+        Zone.objects.create(floor=self.f1, store=self.c, label="X", shape=[])
+        response = self.client.get("/map/", {"floor": self.f1.pk})
+        self.assertEqual(len(response.context["drawn"]), 2)
+        self.assertIn("Yolg'iz", [s.name for s in response.context["stores_here"]])
+
+    def test_store_names_are_escaped_in_the_svg(self):
+        evil = make_store('"><script>alert(1)</script>', "evil")
+        Zone.objects.create(floor=self.f1, store=evil, label="E", shape=SQUARE_2)
+        response = self.client.get("/map/", {"floor": self.f1.pk})
+        self.assertNotContains(response, "<script>alert(1)</script>")
+        self.assertContains(response, "&lt;script&gt;")
+
+    def test_no_floors_page_still_renders(self):
+        Zone.objects.all().delete()
+        Floor.objects.all().delete()
+        response = self.client.get("/map/")
+        self.assertContains(response, "Hozircha qavatlar qo&#x27;shilmagan")
+
+    def test_map_matches_search_and_api(self):
+        """Protects "search, filter and map show the same store" (Stage 3 DoD)."""
+        api = self.client.get("/api/stores/", {"q": "qadam"}).json()["stores"][0]
+        self.assertEqual(api["floors"], ["1-qavat", "2-qavat"])
+        page = self.client.get("/stores/qadam/")
+        self.assertContains(page, "1-qavat, 1-A1")
+        self.assertContains(page, "2-qavat, 2-A1")
+        self.assertContains(page, "/map/?store=qadam")
+        drawn = self.client.get("/map/", {"store": "qadam", "floor": self.f2.pk}).context["drawn"]
+        self.assertEqual([i["where"] for i in drawn if i["selected"]], ["2-qavat, 2-A1"])
+
+    def test_store_card_hides_map_button_without_zone(self):
+        self.assertNotContains(self.client.get("/stores/yolgiz/"), "/map/?store=")
+
+    def test_map_accepts_get_only(self):
+        self.assertEqual(self.client.post("/map/").status_code, 405)
+
+    def test_seeded_demo_floors_have_plan_files_that_exist(self):
+        call_command("seed_demo", verbosity=0)
+        for floor in Floor.objects.filter(is_demo=True):
+            self.assertTrue((settings.BASE_DIR / "static" / "plans" / floor.plan_file).is_file(), floor.plan_file)
+        response = self.client.get("/map/", {"floor": Floor.objects.filter(is_demo=True).first().pk})
+        self.assertEqual(response.status_code, 200)
+        self.assertGreaterEqual(len(response.context["drawn"]), 10)
+
+
+class ZoneAdminTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.boss = User.objects.create_superuser("boss", password="x")
+        cls.floor = Floor.objects.create(name="1-qavat")
+        cls.store = make_store("Qadam", "qadam")
+
+    def post(self, shape):
+        self.client.force_login(self.boss)
+        return self.client.post("/admin/catalog/zone/add/", {
+            "floor": self.floor.pk, "store": self.store.pk, "label": "A1", "shape": shape,
+        })
+
+    def test_valid_shape_is_saved(self):
+        self.assertEqual(self.post("[[20,30],[170,30],[170,230]]").status_code, 302)
+        self.assertEqual(Zone.objects.get().shape, [[20, 30], [170, 30], [170, 230]])
+
+    def test_bad_shapes_are_refused(self):
+        for shape in ("[[1,2],[3,4]]", '[["a",1],[2,3],[4,5]]', "[[1,2],[3,4],[99999,5]]", '"text"'):
+            response = self.post(shape)
+            self.assertEqual(response.status_code, 200, shape)
+            self.assertContains(response, "Shakl noto")
+        self.assertEqual(Zone.objects.count(), 0)

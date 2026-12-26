@@ -23,6 +23,7 @@
       <nav id="site-nav" class="nav" aria-label="{% t "nav.label" %}">
         <a href="{% url 'home' %}">{% t "nav.home" %}</a>
         <a href="{% url 'store_list' %}">{% t "nav.stores" %}</a>
+        <a href="{% url 'floor_map' %}">{% t "nav.map" %}</a>
         <a class="btn" href="{% url 'home' %}#aksiyalar">{% t "nav.promotions" %}</a>
       </nav>
     </div>
@@ -43,6 +44,7 @@
       <ul class="footer-links">
         <li><a href="{% url 'home' %}">{% t "nav.home" %}</a></li>
         <li><a href="{% url 'store_list' %}">{% t "nav.stores" %}</a></li>
+        <li><a href="{% url 'floor_map' %}">{% t "nav.map" %}</a></li>
         <li><a href="{% url 'home' %}#aksiyalar">{% t "nav.promotions" %}</a></li>
         <li><a href="{% url 'admin:index' %}">{% t "footer.admin" %}</a></li>
       </ul>

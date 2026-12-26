@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% load static site_texts %}
+
+{% block title %}{% t "map.title" %} | {% t "site.name" %}{% endblock %}
+
+{% block content %}
+<div class="container">
+  <section class="section">
+    <div class="section-head"><h1 class="h1-small">{% t "map.title" %}</h1></div>
+
+    {% if not floors %}
+      <p class="empty">{% t "map.no_floors" %}</p>
+    {% else %}
+    <nav class="chips" aria-label="{% t "map.floors_label" %}">
+      {% for f in floors %}
+        <a class="chip{% if f.pk == floor.pk %} is-active{% endif %}" href="{% url 'floor_map' %}?floor={{ f.pk }}{% if selected %}&amp;store={{ selected.slug|urlencode }}{% endif %}"{% if f.pk == floor.pk %} aria-current="true"{% endif %}>{{ f.name }}</a>
+      {% endfor %}
+    </nav>
+
+    {% if selected %}
+      {% if not selected_has_zone %}
+        <p class="map-note">{% t "map.no_zone" store=selected.name %}</p>
+      {% elif not selected_here %}
+        <p class="map-note">{% t "map.other_floor" store=selected.name %}
+          {% for f in selected_floors %}<a href="{% url 'floor_map' %}?floor={{ f.pk }}&amp;store={{ selected.slug|urlencode }}">{{ f.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}
+        </p>
+      {% endif %}
+    {% endif %}
+
+    <p class="result-count">{% t "map.hint" %}</p>
+
+    <div class="map-wrap">
+      <svg class="floor-map" viewBox="0 0 1000 500" role="group" aria-label="{% t "map.plan_label" floor=floor.name %}">
+        {% if floor.plan_file %}{% with plan="plans/"|add:floor.plan_file %}<image href="{% static plan %}" x="0" y="0" width="1000" height="500"/>{% endwith %}
+        {% else %}<rect x="8" y="8" width="984" height="484" rx="16" fill="#fff" stroke="#1E3A8A" stroke-width="4"/>{% endif %}
+        {% for item in drawn %}
+          <a class="zone{% if item.selected %} is-selected{% endif %}" href="{% url 'store_detail' item.store.slug %}"
+             data-name="{{ item.store.name }}" data-categories="{{ item.categories }}" data-where="{{ item.where }}"
+             aria-label="{% t "map.zone_label" store=item.store.name floor=floor.name label=item.zone.label %}">
+            <polygon points="{{ item.geometry.points }}"/>
+            {% if item.zone.label %}<text x="{{ item.geometry.cx }}" y="{{ item.geometry.cy }}" class="zone-label" text-anchor="middle" dominant-baseline="middle">{{ item.zone.label }}</text>{% endif %}
+          </a>
+        {% endfor %}
+        {% for item in drawn %}{% if item.selected %}
+          <circle class="marker" cx="{{ item.geometry.cx }}" cy="{{ item.geometry.marker_y }}" r="14"/>
+        {% endif %}{% endfor %}
+      </svg>
+    </div>
+
+    <ul class="legend" aria-hidden="true">
+      <li><span class="swatch swatch--selected"></span>{% t "map.legend_selected" %}</li>
+      <li><span class="swatch"></span>{% t "map.legend_other" %}</li>
+    </ul>
+
+    <div class="map-popup" id="map-popup" role="status" aria-live="polite"{% if not selected or not selected_here %} hidden{% endif %}>
+      {% if selected and selected_here %}
+        <h2>{{ selected.name }}</h2>
+        {% if selected_categories %}<p class="muted">{{ selected_categories }}</p>{% endif %}
+        <p>{% t "map.popup_where" where=selected_where %}</p>
+        <a class="btn" href="{% url 'store_detail' selected.slug %}">{% t "map.popup_open" %}</a>
+      {% endif %}
+    </div>
+    <template id="popup-text" data-open="{% t "map.popup_open" %}" data-where="{% t "map.popup_where" where="__WHERE__" %}"></template>
+
+    <div class="section-head"><h2>{% t "map.list_title" %}</h2></div>
+    {% if stores_here %}
+      <ul class="map-list">
+        {% for s in stores_here %}
+          <li><a href="{% url 'floor_map' %}?floor={{ floor.pk }}&amp;store={{ s.slug|urlencode }}"{% if selected and s.pk == selected.pk %} aria-current="true" class="is-active"{% endif %}>{{ s.name }}</a></li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="empty">{% t "map.list_empty" %}</p>
+    {% endif %}
+    {% endif %}
+  </section>
+</div>
+<script src="{% static 'js/map.js' %}" defer></script>
+{% endblock %}

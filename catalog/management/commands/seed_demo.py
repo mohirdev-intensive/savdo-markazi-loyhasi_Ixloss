@@ -64,7 +64,7 @@ class Command(BaseCommand):
         Floor.objects.filter(is_demo=True).delete()
 
         floors = [
-            Floor.objects.create(name=name, sort_order=i + 1, is_demo=True)
+            Floor.objects.create(name=name, sort_order=i + 1, plan_file=f"floor-{i + 1}.svg", is_demo=True)
             for i, name in enumerate(FLOORS)
         ]
         categories = [

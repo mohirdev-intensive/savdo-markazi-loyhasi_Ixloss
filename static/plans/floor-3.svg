@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 500">
+  <!-- INVENTED demo plan for floor 3: outline and corridor only (OQ 1-2, OQ 28) -->
+  <rect x="8" y="8" width="984" height="484" rx="16" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="4"/>
+  <rect x="12" y="236" width="976" height="28" fill="#E8EEF9"/>
+  <text x="500" y="256" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#5B6577" letter-spacing="6">YO'LAK</text>
+  <rect x="470" y="478" width="60" height="14" fill="#F97316"/>
+</svg>
