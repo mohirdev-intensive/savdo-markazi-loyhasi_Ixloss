@@ -1,6 +1,6 @@
 ## Now
-Phase 4 (build), end of 2026-12-25. Stage 1 (0.1.0) is deployed; the release files are committed and pushed, but `v0.1.0` is not tagged because the live admin login still fails (login or password not accepted). Stage 2 (0.2.0) has only its home page; the store list, search and store card are not started, and Stage 3 (map) is untouched.
-Next step: check the Render build log for the `Superuser` line (or create a new admin username through the environment variables), then tag v0.1.0; at the checkpoint decide what to cut (order F9, F4b, F5b), then Stage 2.
+Phase 4 (build), 2026-12-26. Stage 2 (0.2.0) is built and tested locally (67 tests, browser check at 360 and 1280 px); it is not committed, pushed or live yet. F9, F4b, F5b are cut (can be added later).
+Next step: commit and push Stage 2 when the developer asks, check it live, bump VERSION/CHANGELOG to 0.2.0, then Stage 3 (map). The live admin login is still unresolved.
 
 ## Open
 - [ ] Developer confirms the login-limit choice: django-axes, 5 failures, 15 minutes (OQ 31)

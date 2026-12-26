@@ -45,20 +45,20 @@ Jami 21–23 soat. Dasturchi aytgan "50 soat" 25–26-dekabr kunlariga tegishli 
 **Maqsad:** xaridor do'konni nom yoki kategoriya bo'yicha topadi va kartochkasini ko'radi.
 
 **Vazifalar:**
-- [ ] Bosh sahifa (F1), katalog va kategoriya filtri (F2)
-- [ ] Qidiruv: `o'`, `g'` apostrof variantlarini normallashtirish (F3)
-- [ ] Do'kon kartochkasi: o'z URL i, `tel:` va `t.me` havolalari, qavat zonalardan (F5)
-- [ ] Rasm yuklash (admin) va ko'rsatish bazadan: tur va hajm tekshiruvi (F6, F5)
-- [ ] Faqat o'qiydigan JSON yo'llari (qidiruv) va so'rovlarni cheklash
-- [ ] Matnlar bitta joyda (F10): mexanizm shu bosqichda tanlanadi va tushuntiriladi
-- [ ] Demo belgisi va saytdagi demo ogohlantirishi (F11)
-- [ ] Bo'sh, yuklanish va xato holatlari
-- [ ] Responsive asos (360 px)
-- [ ] Testlar: normallashtirish, qidiruv, rasm tekshiruvi
+- [x] Bosh sahifa (F1), katalog va kategoriya filtri (F2)
+- [x] Qidiruv: `o'`, `g'` apostrof variantlarini normallashtirish (F3)
+- [x] Do'kon kartochkasi: o'z URL i, `tel:` va `t.me` havolalari, qavat zonalardan (F5)
+- [x] Rasm yuklash (admin) va ko'rsatish bazadan: tur va hajm tekshiruvi (F6, F5)
+- [x] Faqat o'qiydigan JSON yo'llari (qidiruv) va so'rovlarni cheklash
+- [x] Matnlar bitta joyda (F10): mexanizm shu bosqichda tanlanadi va tushuntiriladi
+- [x] Demo belgisi va saytdagi demo ogohlantirishi (F11)
+- [x] Bo'sh, yuklanish va xato holatlari
+- [x] Responsive asos (360 px)
+- [x] Testlar: normallashtirish, qidiruv, rasm tekshiruvi
 
 **Tayyor deb hisoblanadi:**
-- [ ] Bosh sahifadan do'kon kartochkasiga 3 bosishda yetiladi
-- [ ] "o'" va "oʻ" bilan qidiruv bir xil natija beradi (test)
+- [x] Bosh sahifadan do'kon kartochkasiga 3 bosishda yetiladi (brauzerda tekshirildi: 2 bosish)
+- [x] "o'" va "oʻ" bilan qidiruv bir xil natija beradi (test)
 - [ ] Jonli havolada ishlaydi, `/health` versiyani ko'rsatadi
 - [ ] VERSION = 0.2.0, CHANGELOG, `git tag -a v0.2.0`
 
@@ -85,7 +85,7 @@ Jami 21–23 soat. Dasturchi aytgan "50 soat" 25–26-dekabr kunlariga tegishli 
 **Vazifalar:**
 - [ ] Aksiyalar ro'yxati, muddati o'tgani yashiriladi; admin boshqaruvi (F8, F6)
 - [ ] Telefonda sayqal, mobil Lighthouse o'lchash (maqsad ≥ 80, ASSUMPTION)
-- [ ] Mavjud bo'lsa F9 (bosh sahifa rasmi), F4b (siljitish va kattalashtirish), F5b (Should/Could, faqat vaqt qolsa)
+- Kesildi (2026-12-26, dasturchi tasdiqladi): F9 (bosh sahifa rasmi), F4b (siljitish va kattalashtirish), F5b (galereya). Keyinroq qo'shish yo'li: docs/decisions.md
 - [ ] Auth va ommaviy yo'llarni boshqa sessiyada yoki boshqa vositada tekshirish; topilganini yozish
 - [ ] Uyg'onish vaqtini o'lchash va README da yozish
 - [ ] README (shablon bo'yicha) va skrinshotlar `docs/readme/`

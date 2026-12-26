@@ -183,3 +183,19 @@
 - **Muqobil:** Skriptni xatoda to'xtatish (lekin foydalanuvchi allaqachon bo'lsa ham xato beradi) yoki email uchun standart qiymat qo'yish.
 - **Tekshiruv savoli:** Nega "xatoni yashirish" qisqa muddatda qulay, lekin keyin qimmatga tushadi? Buni qanday oldini olamiz?
 - **Holat:** needs review
+
+## 2026-12-26 — Matnni normallashtirish tartibi (Unicode, NFKC)
+- **Faza / stage:** 4 (Stage 2)
+- **Qaror / vaziyat:** Qidiruvda o' va g' ni har xil apostrof bilan yozish mumkin. Barchasini bitta `'` ga keltirdik. Test `´` belgisi bilan xato topdi: NFKC uni "bo'sh joy + belgi" ga aylantirib yuborgan, shuning uchun almashtirish NFKC dan OLDIN bajariladi.
+- **Nega:** Normallashtirish bir nechta qadam bo'lsa, tartib natijani o'zgartiradi. Test yozmaganimizda bu xato faqat bir foydalanuvchida chiqardi.
+- **Muqobil:** Bazada qidirish (ILIKE). SQLite va PostgreSQL belgilarni har xil solishtiradi, shuning uchun Python da qildik; do'konlar minglabga chiqsa qayta ko'ramiz.
+- **Tekshiruv savoli:** Nega rasm yuklashda faylning nomiga yoki brauzer aytgan turiga emas, birinchi baytlariga qaraymiz?
+- **Holat:** understood (13:53, javob to'g'ri: nom va Content-Type soxtalashtiriladi, sarlavha baytlari esa yo'q)
+
+## 2026-12-26 — So'rovlarni cheklash va rasm xavfsizligi
+- **Faza / stage:** 4 (Stage 2)
+- **Qaror / vaziyat:** Ochiq sahifalar IP bo'yicha daqiqada 120 so'rovga cheklandi (429). Rasm faqat JPEG/PNG/WebP, 500 KB gacha; SVG rad etiladi.
+- **Nega:** Cheklov skriptlardan himoya qiladi, odamlarni to'smasligi uchun yuqori qo'yildi (markaz Wi-Fi sida bir IP bo'lishi mumkin). SVG ichiga skript yashirish mumkin.
+- **Muqobil:** Tashqi kutubxona (cheklash uchun) yoki Pillow bilan rasmni to'liq ochib tekshirish. Hozir faqat sarlavha tekshiriladi, bu cheklov.
+- **Tekshiruv savoli:** Nega cheklov hisoblagichi bir nechta gunicorn jarayonida aniq ishlamaydi?
+- **Holat:** needs review
