@@ -1,6 +1,6 @@
 ## Now
-Phase 4 (build), 2026-12-26. VERSION is 0.3.0 and pushed. Stage 4 (0.4.0) is in progress: promotions page with a "coming soon" section, security probe (own, not independent), Lighthouse (local), README screenshots, backup steps.
-Next step: commit Stage 4 work when asked; developer measures wake-up time, runs the manual DB export, checks the live site and the map on a real phone, writes PORTFOLIO.md; then bump 0.4.0, tag, submit. The live admin login is still unresolved.
+Phase 4 (build), 2026-12-26. VERSION is 0.3.0 and pushed. Stage 4 (0.4.0) work is pushed; the premium-mall redesign with invented demo logos and a hero banner (106 tests) is finished but NOT committed: waiting for the developer's permission. After the commit, `SEED_DEMO=1` on Render shows the logos live.
+Next step: developer approves or changes the redesign; then commit (feat: and docs:), and later bump 0.4.0 and tag. The live admin login is still unresolved.
 
 ## Open
 - [ ] Independent review (fresh session or other tool) of auth and public endpoints before submission (AGENTS.md section 7)

@@ -223,3 +223,11 @@
 - **Muqobil:** Qo'lda tekshirish; lekin asbob tez va takrorlanadigan. Eslatma: o'lchov lokal serverda, jonli Render saytida emas, shuning uchun jonli tezlik bunga teng emas.
 - **Tekshiruv savoli:** Nega lokal serverdagi Lighthouse ballini jonli sayt tezligi deb aytib bo'lmaydi?
 - **Holat:** understood (16:09, javob to'g'ri: lokal serverda tarmoq kechikishi, yuklama va real qurilmalar yo'q)
+
+## 2026-12-26 — Dizaynda qo'lda chizilgan SVG va uni tekshirish
+- **Faza / stage:** 4
+- **Qaror / vaziyat:** Hero rasmi sifatida o'zim oddiy SVG chizdim (haqiqiy rasm yo'q). Birinchi urinishda rasm umuman ko'rinmadi: serverda fayl 200 bilan yuklangan, lekin faylning ichida XML izohda `--` bor edi, shuning uchun brauzer uni xato deb rad etdi. Endi barcha SVG fayllarni XML sifatida o'qib tekshiradigan test bor.
+- **Nega:** Brauzer buzuq rasm uchun xato bermaydi: shunchaki fonni chizmaydi. "Fayl yuklandi" (200) va "fayl ishlaydi" turli narsalar; natijani ko'z bilan (skrinshot) va testda tekshirish kerak.
+- **Muqobil:** Tayyor rasm (JPG) ishlatish: oddiyroq, lekin haqiqiy markaz rasmi yo'q va internetdagi rasmning litsenziyasi noma'lum.
+- **Tekshiruv savoli:** Nega server 200 qaytargan bo'lsa ham rasm ko'rinmasligi mumkin va buni qanday tezda aniqlaymiz?
+- **Holat:** needs review

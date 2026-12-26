@@ -13,6 +13,23 @@ Revisit when: <the condition that would change it>
 
 
 
+## 2026-12-26 — Invented demo logos for the 30 demo stores, a JPEG hero banner and a separate request limit for photos (ASSUMPTION until confirmed; supersedes the hero and store-photo points of the redesign entry below)
+Why: the developer asked (17:00) for a logo or picture on every store and a banner; the mall has no real images (OQ 40) and found images have unknown licences, so I drew them: `catalog/demo_art/make_art.py` (Pillow, dev tool only) writes 30 logos (800x600 JPEG, 17-20 KB each, project palette, a category shape plus the store code such as "B2") and `static/img/hero.jpg` (55 KB; replaces hero.svg). The JPEGs are committed, so `seed_demo` just reads them and the site needs no new library. Demo logos are in the demo rows only (`is_demo`), real stores are untouched; `SEED_DEMO=1` on Render re-seeds the live demo data with them. Found while testing: one store list page now asks for 30 photos, and with photos on the same counter as pages (120 per minute per IP) a visitor was answered 429. Photos now have their own counter, 600 per minute (`THROTTLE_PHOTO_LIMIT`), and a test covers it.
+Rejected: stock photos from the internet (licence unknown, not the real mall); adding Pillow to the site's requirements (not needed at run time); raising the one shared limit (it would also loosen the limit on pages and JSON).
+Revisit when: real logos and photos exist (upload them in the admin; the demo ones are removed with the demo data), or when OQ 39 shows the real visitor IP behind Render.
+
+## 2026-12-26 — UI redesign toward a premium mall look: CSS and templates only (ASSUMPTION until the developer confirms)
+Why: the developer asked for it (16:30). No model, view logic or URL changed, so the 103 tests still pass; palette values are unchanged. Choices I made and the developer has not yet confirmed:
+- Fonts: system stacks only. Headings use a serif stack (Iowan Old Style / Palatino / Georgia), body uses Inter only if it is installed, otherwise system-ui. This keeps the earlier "no external fonts" decision; self-hosting Inter later would give the same look on every device.
+- Hero picture: an invented abstract building drawn as `static/img/hero.svg` (2 KB), because no real photo of the mall exists (OQ 40). To use a real photo, add `static/img/hero.jpg` and change `--hero-image` in `site.css`. This partly brings back cut feature F9 as a design element, not as a managed gallery.
+- No language button in the header: the MVP is Uzbek only (F10). The right zone holds search and an "Aksiyalar" button.
+- Store card, cover and promo banner reuse the one store photo; without a photo they show initials on a coloured block. No new model fields.
+- "News" block: there is no news model, so only promotions are shown. A news feed would be new scope.
+- Gallery block (`_gallery.html`) is built but hidden until a store has more than one photo (F5b is cut).
+- Fix found on the way: home, promotions and store pages no longer load photo bytes for stores (`defer("store__photo_data")`); a test guards it.
+Rejected: web fonts from a CDN (privacy, extra requests, breaks the earlier rule); a stock photo from the internet (licence unknown, not the real mall); copying tcmall.uz's styling (the fetch returned only its structure, so I could not read its fonts or colours).
+Revisit when: the mall gives its real name, logo, photos and brand colours (OQ 40).
+
 ## 2026-12-26 — Promotions page also lists not-yet-started promotions as "coming soon" (CONFIRMED by the developer, 16:09; supersedes the entry below on future promotions)
 Why: the developer asked for promotions that have not started to be shown as "Tez orada". They appear in a separate section under the running ones on `/promotions/`, soonest start first, with the text "from <date> until <date>". The home page and the store card still show only running promotions, so a visitor never mistakes an upcoming offer for a current one. Expired promotions stay hidden (PRD F8). A promotion starting today counts as running.
 Rejected: mixing them into the running list (misleading); showing them on the home page and store card (not asked for, would blur "current").
