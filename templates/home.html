@@ -1,58 +1,63 @@
 {% extends "base.html" %}
+{% load site_texts %}
 
 {% block content %}
 <section class="hero">
-  <h1>Do'konlar, aksiyalar va xarita bir joyda</h1>
-  <p>Savdo markazidagi do'konlarni toping va aksiyalardan birinchi bo'lib xabardor bo'ling.</p>
-  <a class="btn" href="#kategoriyalar">Kategoriyalarni ko'rish</a>
+  <h1>{% t "home.title" %}</h1>
+  <p>{% t "home.lead" %}</p>
+  <form class="search" action="{% url 'store_list' %}" method="get" role="search">
+    <label class="visually-hidden" for="home-q">{% t "home.search_label" %}</label>
+    <input id="home-q" name="q" type="search" maxlength="100" placeholder="{% t "home.search_placeholder" %}" autocomplete="off">
+    <button class="btn" type="submit">{% t "home.search_button" %}</button>
+  </form>
 </section>
 
 <div class="container">
   <section class="section" id="kategoriyalar">
-    <div class="section-head"><h2>Kategoriyalar</h2></div>
+    <div class="section-head"><h2>{% t "home.categories" %}</h2></div>
     {% if categories %}
       <div class="cards">
         {% for category in categories %}
-          <article class="card">
+          <a class="card card--link" href="{% url 'store_list' %}?category={{ category.slug|urlencode }}">
             <div class="icon {% cycle 'icon--blue' 'icon--orange' 'icon--dark' %}" aria-hidden="true">{{ category.name|slice:":1"|upper }}</div>
             <h3>{{ category.name }}</h3>
-            <p>{{ category.store_count }} ta do'kon</p>
-          </article>
+            <p>{% t "home.category_count" n=category.store_count %}</p>
+          </a>
         {% endfor %}
       </div>
     {% else %}
-      <p class="empty">Hozircha kategoriyalar qo'shilmagan.</p>
+      <p class="empty">{% t "home.categories_empty" %}</p>
     {% endif %}
   </section>
 
   <section class="section" id="aksiyalar">
-    <div class="section-head"><h2>Joriy aksiyalar</h2></div>
+    <div class="section-head"><h2>{% t "home.promos" %}</h2></div>
     {% if promotions %}
       <div class="cards cards--wide">
         {% for promo in promotions %}
-          <article class="card card--promo">
+          <a class="card card--promo card--link" href="{% url 'store_detail' promo.store.slug %}">
             <p class="store">{{ promo.store.name }}</p>
             <h3>{{ promo.title }}</h3>
             {% if promo.terms %}<p>{{ promo.terms|truncatechars:110 }}</p>{% endif %}
-            <p class="meta">{{ promo.ends_at|date:"d.m.Y" }} gacha</p>
-          </article>
+            <p class="meta">{% t "home.until" date=promo.ends_at|date:"d.m.Y" %}</p>
+          </a>
         {% endfor %}
       </div>
     {% else %}
-      <p class="empty">Hozircha faol aksiyalar yo'q.</p>
+      <p class="empty">{% t "home.promos_empty" %}</p>
     {% endif %}
   </section>
 
   <section class="section">
     <div class="strip">
       <div class="stats">
-        <div class="stat"><strong>{{ store_count }}</strong><span>do'kon</span></div>
-        <div class="stat"><strong>{{ floor_count }}</strong><span>qavat</span></div>
-        <div class="stat"><strong>{{ promo_count }}</strong><span>aksiya</span></div>
+        <div class="stat"><strong>{{ store_count }}</strong><span>{% t "home.stat_stores" %}</span></div>
+        <div class="stat"><strong>{{ floor_count }}</strong><span>{% t "home.stat_floors" %}</span></div>
+        <div class="stat"><strong>{{ promo_count }}</strong><span>{% t "home.stat_promos" %}</span></div>
       </div>
       <div class="divider" role="presentation"></div>
-      <p class="strip-text">Har bir do'kon haqida ma'lumot, joylashuv va aksiyalar shu portalda yig'iladi.</p>
-      <a class="btn" href="#aksiyalar">Aksiyalarni ko'rish</a>
+      <p class="strip-text">{% t "home.strip_text" %}</p>
+      <a class="btn" href="{% url 'store_list' %}">{% t "home.strip_button" %}</a>
     </div>
   </section>
 </div>

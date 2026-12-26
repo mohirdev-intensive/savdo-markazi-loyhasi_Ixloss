@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load site_texts %}
+
+{% block title %}{% t "error.429_title" %} | {% t "site.name" %}{% endblock %}
+
+{% block content %}
+<div class="container">
+  <section class="section error-page">
+    <h1>{% t "error.429_title" %}</h1>
+    <p>{% t "error.429_text" %}</p>
+    <a class="btn" href="{% url 'home' %}">{% t "error.home" %}</a>
+  </section>
+</div>
+{% endblock %}

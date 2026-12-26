@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load site_texts %}
+
+{% block title %}{{ store.name }} | {% t "site.name" %}{% endblock %}
+{% block description %}{{ store.description|default:store.name|truncatechars:150 }}{% endblock %}
+
+{% block content %}
+<div class="container">
+  <p class="back"><a href="{% url 'store_list' %}">&larr; {% t "store.back" %}</a></p>
+
+  <article class="store">
+    <div class="store-main">
+      <h1>{{ store.name }}</h1>
+      {% if store.categories.all %}
+      <ul class="tags" aria-label="{% t "store.categories" %}">
+        {% for c in store.categories.all %}<li><a href="{% url 'store_list' %}?category={{ c.slug|urlencode }}">{{ c.name }}</a></li>{% endfor %}
+      </ul>
+      {% endif %}
+      {% if store.description %}<p class="store-desc">{{ store.description|linebreaksbr }}</p>{% endif %}
+
+      <dl class="facts">
+        <dt>{% t "store.location" %}</dt>
+        <dd>{% if zones %}{% for zone in zones %}{% t "store.zone_line" floor=zone.floor.name label=zone.label %}{% if not forloop.last %}<br>{% endif %}{% endfor %}{% else %}{% t "stores.no_floor" %}{% endif %}</dd>
+
+        <dt>{% t "store.hours" %}</dt>
+        <dd>{{ store.opening_hours|default:"" }}{% if not store.opening_hours %}<span class="muted">{% t "store.no_info" %}</span>{% endif %}</dd>
+
+        <dt>{% t "store.phone" %}</dt>
+        <dd>{% if store.phone %}<a href="tel:{{ store.phone|cut:' ' }}">{{ store.phone }}</a>{% else %}<span class="muted">{% t "store.no_info" %}</span>{% endif %}</dd>
+
+        <dt>{% t "store.telegram" %}</dt>
+        <dd>{% if store.telegram_url %}<a href="{{ store.telegram_url }}" rel="noopener noreferrer" target="_blank">{{ store.telegram_url }}</a>{% else %}<span class="muted">{% t "store.no_info" %}</span>{% endif %}</dd>
+      </dl>
+    </div>
+
+    {% if has_photo %}
+    <div class="store-photo">
+      <img src="{% url 'store_photo' store.pk %}?v={{ store.updated_at|date:'U' }}" alt="{% t "store.photo_alt" name=store.name %}" loading="lazy">
+    </div>
+    {% endif %}
+  </article>
+
+  {% if promotions %}
+  <section class="section">
+    <div class="section-head"><h2>{% t "store.promos" %}</h2></div>
+    <div class="cards cards--wide">
+      {% for promo in promotions %}
+        <article class="card card--promo">
+          <h3>{{ promo.title }}</h3>
+          {% if promo.terms %}<p>{{ promo.terms }}</p>{% endif %}
+          <p class="meta">{% t "home.until" date=promo.ends_at|date:"d.m.Y" %}</p>
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

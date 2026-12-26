@@ -3,14 +3,28 @@ from datetime import timedelta
 from django.contrib.auth.models import Group, User
 from django.core.management import call_command
 from django.conf import settings
-from django.test import TestCase
+from django.core.cache import cache
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase as DjangoTestCase
 from django.utils import timezone
 from django.utils.html import escape
 from django.db import IntegrityError, transaction
 from django.db.models import ProtectedError
 
+from .images import MAX_PHOTO_BYTES, sniff_image_type
 from .models import Category, Floor, Promotion, Store, Zone
 from .roles import CONTENT_ADMIN, HEAD_ADMIN
+from .services import normalize, search_stores
+from .texts import TEXTS, get_text
+
+
+class TestCase(DjangoTestCase):
+    """Every test starts with an empty cache, so the request limit and the
+    demo-banner flag never leak from one test into the next."""
+
+    def _pre_setup(self):
+        cache.clear()
+        super()._pre_setup()
 
 
 class RolePermissionTests(TestCase):
@@ -147,8 +161,8 @@ class HomePageTests(TestCase):
     def test_empty_database_still_renders(self):
         response = self.client.get("/")
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Hozircha kategoriyalar qo'shilmagan")
-        self.assertContains(response, "Hozircha faol aksiyalar yo'q")
+        self.assertContains(response, "Hozircha kategoriyalar qo&#x27;shilmagan")
+        self.assertContains(response, "Hozircha faol aksiyalar yo&#x27;q")
 
     def test_lists_categories_and_current_promotions(self):
         call_command("seed_demo", verbosity=0)
@@ -228,3 +242,342 @@ class ModelRuleTests(TestCase):
             store=self.store, title="Boshlanishsiz", ends_at=timezone.localdate(),
         )
         self.assertIsNone(promo.starts_at)
+
+
+PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 40
+JPEG = b"\xff\xd8\xff\xe0" + b"\x00" * 40
+WEBP = b"RIFF\x00\x00\x00\x00WEBPVP8 " + b"\x00" * 20
+
+
+def make_store(name, slug, *categories, **extra):
+    store = Store.objects.create(name=name, slug=slug, **extra)
+    store.categories.add(*categories)
+    return store
+
+
+class NormalizeTests(TestCase):
+    """Protects F3: every way of typing o' and g' finds the same store."""
+
+    def test_apostrophe_variants_are_equal(self):
+        plain = normalize("Go'zallik O'yinchoq")
+        for mark in ("\u02bb", "\u2018", "\u2019", "\u02bc", "`", "\u00b4", "\u2032"):
+            self.assertEqual(normalize(f"Go{mark}zallik O{mark}yinchoq"), plain)
+
+    def test_case_and_spaces_are_ignored(self):
+        self.assertEqual(normalize("  KIYIM   do'kon "), "kiyim do'kon")
+
+    def test_empty_and_none(self):
+        self.assertEqual(normalize(""), "")
+        self.assertEqual(normalize(None), "")
+
+
+class SearchTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.beauty = Category.objects.create(name="Go'zallik", slug="gozallik")
+        cls.shoes = Category.objects.create(name="Poyabzal", slug="poyabzal")
+        cls.s1 = make_store("Lola salon", "lola-salon", cls.beauty)
+        cls.s2 = make_store("Qadam", "qadam", cls.shoes)
+        cls.s3 = make_store("Qadam va Lola", "qadam-va-lola", cls.shoes, cls.beauty)
+
+    def names(self, *args, **kwargs):
+        return sorted(s.name for s in search_stores(*args, **kwargs))
+
+    def test_empty_query_returns_all(self):
+        self.assertEqual(len(search_stores("")), 3)
+
+    def test_search_by_store_name_ignoring_case(self):
+        self.assertEqual(self.names("LOLA"), ["Lola salon", "Qadam va Lola"])
+
+    def test_search_by_category_name_with_any_apostrophe(self):
+        for query in ("go'zallik", "go\u02bbzallik", "go\u2019zallik"):
+            self.assertEqual(self.names(query), ["Lola salon", "Qadam va Lola"], query)
+
+    def test_every_word_must_match(self):
+        self.assertEqual(self.names("qadam lola"), ["Qadam va Lola"])
+
+    def test_category_filter_and_query_together(self):
+        self.assertEqual(self.names("lola", category=self.shoes), ["Qadam va Lola"])
+
+    def test_no_match(self):
+        self.assertEqual(search_stores("zzz"), [])
+
+    def test_sql_like_text_is_just_text(self):
+        self.assertEqual(search_stores("'; DROP TABLE catalog_store; --"), [])
+        self.assertEqual(Store.objects.count(), 3)
+
+
+class StorePagesTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.beauty = Category.objects.create(name="Go'zallik", slug="gozallik")
+        cls.shoes = Category.objects.create(name="Poyabzal", slug="poyabzal")
+        cls.floor1 = Floor.objects.create(name="1-qavat", sort_order=1)
+        cls.floor2 = Floor.objects.create(name="2-qavat", sort_order=2)
+        cls.store = make_store(
+            "Lola salon", "lola-salon", cls.beauty,
+            description="Salon <b>tavsifi</b>", opening_hours="10:00-22:00",
+            phone="+998 90 123 45 67", telegram_url="https://t.me/lola",
+        )
+        Zone.objects.create(floor=cls.floor1, store=cls.store, label="1-A1")
+        Zone.objects.create(floor=cls.floor2, store=cls.store, label="2-B3")
+        cls.other = make_store("Qadam", "qadam", cls.shoes)
+
+    def test_list_shows_all_stores_and_categories(self):
+        response = self.client.get("/stores/")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Lola salon")
+        self.assertContains(response, "Qadam")
+        self.assertContains(response, "2 ta do&#x27;kon topildi")
+        self.assertContains(response, "1-qavat, 2-qavat")
+        self.assertContains(response, "Joylashuvi kiritilmagan")  # Qadam has no zone
+
+    def test_list_search_with_modifier_apostrophe(self):
+        response = self.client.get("/stores/", {"q": "go\u02bbzallik"})
+        self.assertContains(response, "Lola salon")
+        self.assertNotContains(response, "Qadam</h3>")
+
+    def test_list_category_filter(self):
+        response = self.client.get("/stores/", {"category": "poyabzal"})
+        self.assertContains(response, "Qadam</h3>")
+        self.assertNotContains(response, "Lola salon</h3>")
+
+    def test_unknown_category_slug_is_ignored(self):
+        response = self.client.get("/stores/", {"category": "yoq-bunaqa"})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "2 ta do&#x27;kon topildi")
+
+    def test_list_empty_result_message(self):
+        response = self.client.get("/stores/", {"q": "zzz"})
+        self.assertContains(response, "Hech narsa topilmadi")
+        self.assertContains(response, "Filtrni tozalash")
+
+    def test_search_text_is_escaped(self):
+        response = self.client.get("/stores/", {"q": "<script>alert(1)</script>"})
+        self.assertNotContains(response, "<script>alert(1)</script>")
+        self.assertContains(response, "&lt;script&gt;")
+
+    def test_long_query_is_cut(self):
+        response = self.client.get("/stores/", {"q": "a" * 5000})
+        self.assertEqual(response.status_code, 200)
+
+    def test_detail_shows_facts_and_links(self):
+        response = self.client.get("/stores/lola-salon/")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "1-qavat, 1-A1")
+        self.assertContains(response, "2-qavat, 2-B3")
+        self.assertContains(response, "10:00-22:00")
+        self.assertContains(response, 'href="tel:+998901234567"')
+        self.assertContains(response, 'href="https://t.me/lola"')
+        self.assertContains(response, "Salon &lt;b&gt;tavsifi&lt;/b&gt;")  # description is escaped
+        self.assertNotContains(response, "/media/stores/")  # no photo uploaded
+
+    def test_detail_without_optional_data(self):
+        response = self.client.get("/stores/qadam/")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Ma&#x27;lumot kiritilmagan")
+
+    def test_detail_shows_only_current_promotions_of_this_store(self):
+        today = timezone.localdate()
+        Promotion.objects.create(store=self.store, title="Hozirgi aksiya", ends_at=today + timedelta(days=3))
+        Promotion.objects.create(store=self.store, title="Eski aksiya", ends_at=today - timedelta(days=1))
+        Promotion.objects.create(store=self.other, title="Boshqa do'kon aksiyasi", ends_at=today + timedelta(days=3))
+        response = self.client.get("/stores/lola-salon/")
+        self.assertContains(response, "Hozirgi aksiya")
+        self.assertNotContains(response, "Eski aksiya")
+        self.assertNotContains(response, "Boshqa do")
+
+    def test_unknown_store_gives_the_site_404_page(self):
+        response = self.client.get("/stores/yoq/")
+        self.assertEqual(response.status_code, 404)
+        self.assertContains(response, "Sahifa topilmadi", status_code=404)
+
+    def test_pages_accept_get_only(self):
+        for url in ("/stores/", "/stores/lola-salon/", "/api/stores/"):
+            self.assertEqual(self.client.post(url).status_code, 405, url)
+
+    def test_home_links_to_catalogue_and_store(self):
+        Promotion.objects.create(store=self.store, title="Aksiya", ends_at=timezone.localdate())
+        response = self.client.get("/")
+        self.assertContains(response, "/stores/?category=gozallik")
+        self.assertContains(response, "/stores/lola-salon/")
+        self.assertContains(response, 'action="/stores/"')
+
+
+class ApiTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.shoes = Category.objects.create(name="Poyabzal", slug="poyabzal")
+        floor = Floor.objects.create(name="1-qavat", sort_order=1)
+        store = make_store("Qadam", "qadam", cls.shoes)
+        Zone.objects.create(floor=floor, store=store, label="1-A1")
+
+    def test_returns_stores_as_json(self):
+        response = self.client.get("/api/stores/", {"q": "qadam"})
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(data["count"], 1)
+        self.assertEqual(data["stores"][0]["slug"], "qadam")
+        self.assertEqual(data["stores"][0]["floors"], ["1-qavat"])
+        self.assertEqual(data["stores"][0]["url"], "/stores/qadam/")
+        self.assertNotIn("photo_data", data["stores"][0])
+
+    def test_unknown_category_is_404_json(self):
+        response = self.client.get("/api/stores/", {"category": "yoq"})
+        self.assertEqual(response.status_code, 404)
+        self.assertIn("error", response.json())
+
+    def test_limit_returns_429_with_retry_after(self):
+        with self.settings(THROTTLE_LIMIT=3):
+            codes = [self.client.get("/api/stores/").status_code for _ in range(5)]
+        self.assertEqual(codes, [200, 200, 200, 429, 429])
+        with self.settings(THROTTLE_LIMIT=3):
+            blocked = self.client.get("/api/stores/")
+        self.assertEqual(blocked["Retry-After"], "60")
+        self.assertIn("error", blocked.json())
+
+    def test_limit_is_per_ip_and_pages_show_a_friendly_429(self):
+        with self.settings(THROTTLE_LIMIT=1):
+            self.client.get("/stores/")
+            page = self.client.get("/stores/")
+            other = self.client.get("/stores/", REMOTE_ADDR="203.0.113.9")
+        self.assertEqual(page.status_code, 429)
+        self.assertContains(page, "Juda ko&#x27;p so&#x27;rov", status_code=429)
+        self.assertEqual(other.status_code, 200)
+
+    def test_health_is_not_limited(self):
+        with self.settings(THROTTLE_LIMIT=1):
+            codes = [self.client.get("/health").status_code for _ in range(4)]
+        self.assertEqual(codes, [200] * 4)
+
+
+class PhotoTests(TestCase):
+    """Protects F6: only real images up to the size limit get into the database."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.boss = User.objects.create_superuser("boss", password="x")
+        cls.store = make_store("Qadam", "qadam")
+
+    def setUp(self):
+        self.client.force_login(self.boss)
+        self.url = f"/admin/catalog/store/{self.store.pk}/change/"
+
+    def form(self, **extra):
+        data = {
+            "name": "Qadam", "slug": "qadam", "description": "", "opening_hours": "",
+            "phone": "", "telegram_url": "",
+        }
+        data.update(extra)
+        return data
+
+    def upload(self, content, name="a.png", **extra):
+        return self.client.post(self.url, self.form(photo=SimpleUploadedFile(name, content), **extra))
+
+    def test_sniff_recognises_only_three_types(self):
+        self.assertEqual(sniff_image_type(PNG), "image/png")
+        self.assertEqual(sniff_image_type(JPEG), "image/jpeg")
+        self.assertEqual(sniff_image_type(WEBP), "image/webp")
+        self.assertEqual(sniff_image_type(b"<svg onload=alert(1)></svg>"), "")
+        self.assertEqual(sniff_image_type(b"GIF89a" + b"\x00" * 20), "")
+        self.assertEqual(sniff_image_type(b""), "")
+
+    def test_good_photo_is_saved_and_served_safely(self):
+        response = self.upload(PNG)
+        self.assertEqual(response.status_code, 302)
+        self.store.refresh_from_db()
+        self.assertEqual(bytes(self.store.photo_data), PNG)
+        self.assertEqual(self.store.photo_type, "image/png")
+        served = self.client.get(f"/media/stores/{self.store.pk}/photo")
+        self.assertEqual(served.status_code, 200)
+        self.assertEqual(served["Content-Type"], "image/png")
+        self.assertEqual(served["X-Content-Type-Options"], "nosniff")
+        self.assertEqual(served.content, PNG)
+        self.assertContains(self.client.get("/stores/qadam/"), f"/media/stores/{self.store.pk}/photo")
+
+    def test_type_is_taken_from_the_bytes_not_from_the_name(self):
+        self.upload(JPEG, name="rasm.png")
+        self.store.refresh_from_db()
+        self.assertEqual(self.store.photo_type, "image/jpeg")
+
+    def test_script_disguised_as_image_is_refused(self):
+        for content, name in ((b"<svg onload=alert(1)></svg>", "x.svg"), (b"<script>1</script>", "x.png")):
+            response = self.upload(content, name=name)
+            self.assertEqual(response.status_code, 200)  # the form is shown again with an error
+            self.assertContains(response, "Faqat JPEG, PNG yoki WebP")
+        self.store.refresh_from_db()
+        self.assertFalse(self.store.photo_data)
+
+    def test_too_large_photo_is_refused(self):
+        response = self.upload(PNG + b"\x00" * MAX_PHOTO_BYTES)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "dan oshmasligi kerak")
+        self.store.refresh_from_db()
+        self.assertFalse(self.store.photo_data)
+
+    def test_saving_without_a_new_file_keeps_the_photo(self):
+        self.upload(PNG)
+        self.client.post(self.url, self.form(description="yangi"))
+        self.store.refresh_from_db()
+        self.assertEqual(bytes(self.store.photo_data), PNG)
+        self.assertEqual(self.store.description, "yangi")
+
+    def test_photo_can_be_removed(self):
+        self.upload(PNG)
+        self.client.post(self.url, self.form(remove_photo="on"))
+        self.store.refresh_from_db()
+        self.assertFalse(self.store.photo_data)
+        self.assertEqual(self.store.photo_type, "")
+        self.assertEqual(self.client.get(f"/media/stores/{self.store.pk}/photo").status_code, 404)
+
+    def test_missing_store_photo_is_404(self):
+        self.assertEqual(self.client.get("/media/stores/999999/photo").status_code, 404)
+        self.assertEqual(self.client.get(f"/media/stores/{self.store.pk}/photo").status_code, 404)
+
+    def test_phone_and_telegram_are_checked(self):
+        bad_phone = self.client.post(self.url, self.form(phone="<script>"))
+        self.assertContains(bad_phone, "Telefon raqamida")
+        bad_link = self.client.post(self.url, self.form(telegram_url="javascript:alert(1)"))
+        self.assertEqual(bad_link.status_code, 200)
+        self.store.refresh_from_db()
+        self.assertEqual(self.store.telegram_url, "")
+        good = self.client.post(self.url, self.form(phone="+998 90 123-45-67", telegram_url="https://t.me/qadam"))
+        self.assertEqual(good.status_code, 302)
+
+    def test_admin_list_and_form_open(self):
+        self.upload(PNG)
+        self.assertEqual(self.client.get("/admin/catalog/store/").status_code, 200)
+        self.assertContains(self.client.get(self.url), f"/media/stores/{self.store.pk}/photo")
+
+
+class SiteTextsTests(TestCase):
+    """Protects F10: every text key used in a template exists in texts.py."""
+
+    def test_all_template_keys_exist(self):
+        import re
+        used = set()
+        for path in (settings.BASE_DIR / "templates").glob("*.html"):
+            used.update(re.findall(r'\{% t "([a-z0-9_.]+)"', path.read_text(encoding="utf-8")))
+        self.assertGreater(len(used), 20)
+        missing = sorted(key for key in used if key not in TEXTS["uz"])
+        self.assertEqual(missing, [])
+
+    def test_python_keys_exist(self):
+        for key in ("error.api_429", "error.api_not_found"):
+            self.assertIn(key, TEXTS["uz"])
+
+    def test_missing_key_does_not_crash(self):
+        with self.assertLogs("catalog.texts", level="WARNING"):
+            self.assertEqual(get_text("no.such.key"), "no.such.key")
+
+    def test_parameters_are_filled(self):
+        self.assertEqual(get_text("home.category_count", n=3), "3 ta do'kon")
+
+
+class DemoBannerTests(TestCase):
+    def test_banner_shown_only_when_demo_stores_exist(self):
+        self.assertNotContains(self.client.get("/"), "demo-banner")
+        make_store("Namuna", "namuna", is_demo=True)
+        cache.clear()
+        self.assertContains(self.client.get("/"), "demo-banner")
+        self.assertContains(self.client.get("/stores/yoq/"), "demo-banner", status_code=404)

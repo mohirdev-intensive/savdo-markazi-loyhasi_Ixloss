@@ -84,6 +84,11 @@ AXES_COOLOFF_TIME = timedelta(minutes=15)  # how long the lockout lasts
 AXES_LOCKOUT_PARAMETERS = ["ip_address"]   # lock by client IP
 AXES_RESET_ON_SUCCESS = True               # a good login clears the counter
 
+# Request limit for public pages and the JSON endpoint (catalog/throttle.py).
+# Generous on purpose: visitors may share one IP through the mall's Wi-Fi.
+THROTTLE_LIMIT = int(os.environ.get("THROTTLE_LIMIT", "120"))
+THROTTLE_WINDOW_SECONDS = 60
+
 ROOT_URLCONF = "config.urls"
 
 TEMPLATES = [
@@ -96,6 +101,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "catalog.context_processors.demo_banner",
             ],
         },
     },
