@@ -335,12 +335,12 @@ class StorePagesTests(TestCase):
     def test_list_search_with_modifier_apostrophe(self):
         response = self.client.get("/stores/", {"q": "go\u02bbzallik"})
         self.assertContains(response, "Lola salon")
-        self.assertNotContains(response, "Qadam</h3>")
+        self.assertNotContains(response, "Qadam</h2>")
 
     def test_list_category_filter(self):
         response = self.client.get("/stores/", {"category": "poyabzal"})
-        self.assertContains(response, "Qadam</h3>")
-        self.assertNotContains(response, "Lola salon</h3>")
+        self.assertContains(response, "Qadam</h2>")
+        self.assertNotContains(response, "Lola salon</h2>")
 
     def test_unknown_category_slug_is_ignored(self):
         response = self.client.get("/stores/", {"category": "yoq-bunaqa"})
@@ -738,3 +738,89 @@ class ZoneAdminTests(TestCase):
             self.assertEqual(response.status_code, 200, shape)
             self.assertContains(response, "Shakl noto")
         self.assertEqual(Zone.objects.count(), 0)
+
+
+class PromotionsPageTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.store = make_store("Qadam", "qadam")
+        cls.today = timezone.localdate()
+
+    def promo(self, title, start=None, end=3):
+        return Promotion.objects.create(
+            store=self.store, title=title, terms="Shart <b>1</b>",
+            starts_at=None if start is None else self.today + timedelta(days=start),
+            ends_at=self.today + timedelta(days=end),
+        )
+
+    def test_current_soonest_ending_first_and_upcoming_listed_separately(self):
+        self.promo("Uzoq", end=20)
+        self.promo("Yaqin", end=1)
+        self.promo("Eski", start=-30, end=-1)
+        self.promo("Keyingi hafta", start=7, end=12)
+        self.promo("Ertaga", start=1, end=4)
+        response = self.client.get("/promotions/")
+        self.assertEqual([p.title for p in response.context["promotions"]], ["Yaqin", "Uzoq"])
+        self.assertEqual([p.title for p in response.context["upcoming"]], ["Ertaga", "Keyingi hafta"])
+        self.assertNotContains(response, "Eski")
+        self.assertContains(response, "Tez orada")
+        self.assertContains(response, "dan boshlanadi")
+
+    def test_no_upcoming_section_when_none(self):
+        self.promo("Hozir")
+        self.assertNotContains(self.client.get("/promotions/"), "Tez orada</h2>")
+
+    def test_upcoming_promotion_is_not_current_on_home_or_store_card(self):
+        self.promo("Keyingi hafta", start=7, end=12)
+        self.assertNotContains(self.client.get("/"), "Keyingi hafta")
+        self.assertNotContains(self.client.get("/stores/qadam/"), "Keyingi hafta")
+
+    def test_promotion_starting_today_is_current_not_upcoming(self):
+        self.promo("Bugun boshlandi", start=0, end=2)
+        response = self.client.get("/promotions/")
+        self.assertEqual([p.title for p in response.context["promotions"]], ["Bugun boshlandi"])
+        self.assertEqual(response.context["upcoming"], [])
+
+    def test_last_day_still_shows_and_next_day_hides(self):
+        self.promo("Bugun tugaydi", end=0)
+        self.assertContains(self.client.get("/promotions/"), "Bugun tugaydi")
+        Promotion.objects.update(ends_at=self.today - timedelta(days=1))
+        self.assertNotContains(self.client.get("/promotions/"), "Bugun tugaydi")
+
+    def test_page_links_to_store_and_escapes_terms(self):
+        self.promo("Aksiya")
+        response = self.client.get("/promotions/")
+        self.assertContains(response, 'href="/stores/qadam/"')
+        self.assertContains(response, "Shart &lt;b&gt;1&lt;/b&gt;")
+
+    def test_empty_state(self):
+        self.assertContains(self.client.get("/promotions/"), "Hozircha faol aksiyalar yo&#x27;q")
+
+    def test_get_only_and_menu_points_here(self):
+        self.assertEqual(self.client.post("/promotions/").status_code, 405)
+        self.assertContains(self.client.get("/"), 'href="/promotions/"')
+
+
+class PromotionAdminTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.boss = User.objects.create_superuser("boss", password="x")
+        cls.store = make_store("Qadam", "qadam")
+
+    def post(self, start, end):
+        self.client.force_login(self.boss)
+        today = timezone.localdate()
+        return self.client.post("/admin/catalog/promotion/add/", {
+            "store": self.store.pk, "title": "A", "terms": "",
+            "starts_at": (today + timedelta(days=start)).isoformat() if start is not None else "",
+            "ends_at": (today + timedelta(days=end)).isoformat(),
+        })
+
+    def test_end_before_start_is_a_form_error_not_a_crash(self):
+        response = self.post(start=5, end=1)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(Promotion.objects.count(), 0)
+
+    def test_valid_promotion_is_saved_and_list_opens(self):
+        self.assertEqual(self.post(start=None, end=4).status_code, 302)
+        self.assertEqual(self.client.get("/admin/catalog/promotion/").status_code, 200)

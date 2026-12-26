@@ -43,6 +43,7 @@
           </a>
         {% endfor %}
       </div>
+      <p class="more"><a class="btn" href="{% url 'promotions' %}">{% t "home.promos_all" %}</a></p>
     {% else %}
       <p class="empty">{% t "home.promos_empty" %}</p>
     {% endif %}

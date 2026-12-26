@@ -148,7 +148,7 @@ a { color: var(--blue); }
   padding: 1rem;
   box-shadow: var(--shadow);
 }
-.card h3 { font-size: 1rem; margin-bottom: 0.25rem; }
+.card h3, .card h2 { font-size: 1rem; margin-bottom: 0.25rem; }
 .card p { color: var(--muted); font-size: 0.9375rem; }
 .card--promo { border-top: 3px solid var(--orange); }
 .card--promo .meta { margin-top: 0.75rem; font-size: 0.875rem; font-weight: 600; color: var(--blue); }
@@ -292,3 +292,8 @@ button.btn { font: inherit; font-weight: 700; border: 0; cursor: pointer; }
 .map-list a:hover { border-color: var(--blue); }
 .map-list a.is-active { border-color: var(--orange); border-width: 2px; font-weight: 700; }
 .map-list a:focus-visible, .zone:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+/* ---------- Stage 4 ---------- */
+.promo-title { font-size: 1rem; margin-bottom: 0.25rem; }
+.more { margin-top: 1rem; }
+.card--soon { border-top-color: var(--blue); }

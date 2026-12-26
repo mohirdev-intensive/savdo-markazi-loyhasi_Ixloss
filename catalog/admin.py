@@ -5,6 +5,7 @@ from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
+from django.utils import timezone
 from django.utils.html import format_html
 
 from .images import MAX_PHOTO_BYTES, read_photo
@@ -144,9 +145,19 @@ class ZoneAdmin(admin.ModelAdmin):
 
 @admin.register(Promotion)
 class PromotionAdmin(admin.ModelAdmin):
-    list_display = ("title", "store", "starts_at", "ends_at", "is_demo")
-    list_filter = ("is_demo",)
+    list_display = ("title", "store", "starts_at", "ends_at", "is_current", "is_demo")
+    list_filter = ("is_demo", "ends_at")
     search_fields = ("title", "store__name")
+    date_hierarchy = "ends_at"
+    autocomplete_fields = ("store",)
+
+    @admin.display(description="Hozir amalda", boolean=True)
+    def is_current(self, obj):
+        today = timezone.localdate()
+        return (obj.starts_at is None or obj.starts_at <= today) and obj.ends_at >= today
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).select_related("store")
 
 
 # The head admin may manage other admins, but must not be able to turn

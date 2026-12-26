@@ -6,7 +6,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_GET
 
 from .models import Category, Floor, Store, Zone
-from .services import clean_query, current_promotions, search_stores, zone_geometry
+from .services import clean_query, current_promotions, search_stores, upcoming_promotions, zone_geometry
 from .texts import get_text
 from .throttle import throttle
 
@@ -36,6 +36,21 @@ def home(request):
         "floor_count": Floor.objects.count(),
     }
     return render(request, "home.html", context)
+
+
+@require_GET
+@throttle()
+def promotions(request):
+    """GET /promotions/: running promotions (soonest ending first) and, below
+    them, promotions that start later ("coming soon", soonest start first) (F8).
+
+    Expired promotions are not shown.
+    """
+    context = {
+        "promotions": list(current_promotions().select_related("store")),
+        "upcoming": list(upcoming_promotions().select_related("store").order_by("starts_at", "ends_at")),
+    }
+    return render(request, "promotions.html", context)
 
 
 def floors_of(store) -> list[str]:

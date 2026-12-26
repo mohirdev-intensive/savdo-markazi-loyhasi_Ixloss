@@ -28,7 +28,7 @@
       <div class="cards cards--wide">
         {% for store in stores %}
           <a class="card card--link" href="{% url 'store_detail' store.slug %}">
-            <h3>{{ store.name }}</h3>
+            <h2>{{ store.name }}</h2>
             <p>{% for c in store.categories.all %}{{ c.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
             <p class="meta-line">{% if store.floor_names %}{% t "stores.floors" floors=store.floor_names|join:", " %}{% else %}{% t "stores.no_floor" %}{% endif %}</p>
           </a>

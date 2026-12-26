@@ -37,6 +37,12 @@ def current_promotions(today=None):
     )
 
 
+def upcoming_promotions(today=None):
+    """Promotions that have a start date after today (shown as "coming soon")."""
+    today = today or timezone.localdate()
+    return Promotion.objects.filter(starts_at__gt=today)
+
+
 def search_stores(query: str = "", category=None) -> list:
     """Stores matching every word of the query in the name or a category name.
 

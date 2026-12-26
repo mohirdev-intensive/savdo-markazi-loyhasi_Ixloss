@@ -47,6 +47,17 @@ TEXTS = {
         "home.stat_promos": "aksiya",
         "home.strip_text": "Har bir do'kon haqida ma'lumot, joylashuv va aksiyalar shu portalda yig'iladi.",
         "home.strip_button": "Barcha do'konlar",
+        "home.promos_all": "Barcha aksiyalar",
+        # Promotions page
+        "promos.title": "Aksiyalar",
+        "promos.lead": "Hozir amalda bo'lgan aksiyalar va tez orada boshlanadiganlari. Muddati o'tganlari ko'rsatilmaydi.",
+        "promos.found": "{n} ta aksiya",
+        "promos.empty": "Hozircha faol aksiyalar yo'q.",
+        "promos.from": "{date} dan",
+        "promos.upcoming": "Tez orada",
+        "promos.upcoming_lead": "Bu aksiyalar hali boshlanmagan.",
+        "promos.starts": "{date} dan boshlanadi, {end} gacha",
+        "promos.store": "Do'kon: {store}",
         # Store list and search
         "stores.title": "Do'konlar",
         "stores.search_label": "Do'kon yoki kategoriya nomi",

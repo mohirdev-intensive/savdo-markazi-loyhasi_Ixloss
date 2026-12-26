@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load site_texts %}
+
+{% block title %}{% t "promos.title" %} | {% t "site.name" %}{% endblock %}
+
+{% block content %}
+<div class="container">
+  <section class="section">
+    <div class="section-head"><h1 class="h1-small">{% t "promos.title" %}</h1></div>
+    <p class="result-count">{% t "promos.lead" %}</p>
+    {% if promotions %}
+      <p class="result-count" role="status">{% t "promos.found" n=promotions|length %}</p>
+      <div class="cards cards--wide">
+        {% for promo in promotions %}
+          <a class="card card--promo card--link" href="{% url 'store_detail' promo.store.slug %}">
+            <p class="store">{% t "promos.store" store=promo.store.name %}</p>
+            <h2 class="promo-title">{{ promo.title }}</h2>
+            {% if promo.terms %}<p>{{ promo.terms|linebreaksbr }}</p>{% endif %}
+            <p class="meta">{% if promo.starts_at %}{% t "promos.from" date=promo.starts_at|date:"d.m.Y" %}, {% endif %}{% t "home.until" date=promo.ends_at|date:"d.m.Y" %}</p>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="empty">{% t "promos.empty" %}</p>
+    {% endif %}
+  </section>
+
+  {% if upcoming %}
+  <section class="section" id="tez-orada">
+    <div class="section-head"><h2>{% t "promos.upcoming" %}</h2></div>
+    <p class="result-count">{% t "promos.upcoming_lead" %}</p>
+    <div class="cards cards--wide">
+      {% for promo in upcoming %}
+        <a class="card card--promo card--soon card--link" href="{% url 'store_detail' promo.store.slug %}">
+          <p class="store">{% t "promos.store" store=promo.store.name %}</p>
+          <h3 class="promo-title">{{ promo.title }}</h3>
+          {% if promo.terms %}<p>{{ promo.terms|linebreaksbr }}</p>{% endif %}
+          <p class="meta">{% t "promos.starts" date=promo.starts_at|date:"d.m.Y" end=promo.ends_at|date:"d.m.Y" %}</p>
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}
