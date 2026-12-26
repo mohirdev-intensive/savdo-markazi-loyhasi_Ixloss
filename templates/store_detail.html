@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% load site_texts site_ui %}
+
+{% block title %}{{ store.name }} | {% t "site.name" %}{% endblock %}
+{% block description %}{{ store.description|default:store.name|truncatechars:150 }}{% endblock %}
+
+{% block content %}
+<section class="cover">
+  {% if has_photo %}
+    <img class="cover-img" src="{% url 'store_photo' store.pk %}?v={{ store.updated_at|date:'U' }}" alt="{% t "store.photo_alt" name=store.name %}" width="1200" height="400">
+  {% else %}
+    <div class="cover-ph tone-{{ store.pk|tone }}" aria-hidden="true"><span>{{ store.name|initials }}</span></div>
+  {% endif %}
+  <div class="cover-shade" aria-hidden="true"></div>
+  <div class="container cover-text">
+    <p class="back"><a href="{% url 'store_list' %}">&larr; {% t "store.back" %}</a></p>
+    <h1>{{ store.name }}</h1>
+    {% if store.categories.all %}
+    <ul class="tags" aria-label="{% t "store.categories" %}">
+      {% for c in store.categories.all %}<li><a href="{% url 'store_list' %}?category={{ c.slug|urlencode }}">{{ c.name }}</a></li>{% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+</section>
+
+<div class="container">
+  <article class="store">
+    <div class="store-main">
+      {% if store.description %}<p class="store-desc">{{ store.description|linebreaksbr }}</p>{% endif %}
+
+      <dl class="facts">
+        <dt>{% t "store.location" %}</dt>
+        <dd>{% if zones %}{% for zone in zones %}{% t "store.zone_line" floor=zone.floor.name label=zone.label %}{% if not forloop.last %}<br>{% endif %}{% endfor %}{% else %}{% t "stores.no_floor" %}{% endif %}</dd>
+
+        <dt>{% t "store.hours" %}</dt>
+        <dd>{{ store.opening_hours|default:"" }}{% if not store.opening_hours %}<span class="muted">{% t "store.no_info" %}</span>{% endif %}</dd>
+
+        <dt>{% t "store.phone" %}</dt>
+        <dd>{% if store.phone %}<a href="tel:{{ store.phone|cut:' ' }}">{{ store.phone }}</a>{% else %}<span class="muted">{% t "store.no_info" %}</span>{% endif %}</dd>
+
+        <dt>{% t "store.telegram" %}</dt>
+        <dd>{% if store.telegram_url %}<a href="{{ store.telegram_url }}" rel="noopener noreferrer" target="_blank">{{ store.telegram_url }}</a>{% else %}<span class="muted">{% t "store.no_info" %}</span>{% endif %}</dd>
+      </dl>
+      {% if zones %}<p><a class="btn" href="{% url 'floor_map' %}?store={{ store.slug|urlencode }}">{% t "store.show_on_map" %}</a></p>{% endif %}
+    </div>
+  </article>
+
+  {% include "_gallery.html" %}
+
+  {% if promotions %}
+  <section class="section">
+    <div class="section-head"><h2>{% t "store.promos" %}</h2></div>
+    <div class="promo-grid">
+      {% for promo in promotions %}
+        <article class="promo-card promo-card--plain">
+          <div class="promo-bg promo-bg--ph tone-{{ store.pk|tone }}" aria-hidden="true"></div>
+          <div class="promo-shade" aria-hidden="true"></div>
+          <p class="promo-date">{% t "home.until" date=promo.ends_at|date:"d.m.Y" %}</p>
+          <div class="promo-text">
+            <h3>{{ promo.title }}</h3>
+            {% if promo.terms %}<p class="promo-terms">{{ promo.terms }}</p>{% endif %}
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

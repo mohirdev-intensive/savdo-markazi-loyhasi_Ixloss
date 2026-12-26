@@ -60,7 +60,9 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    "catalog.views.HealthCheckFirstMiddleware",  # /health before Host validation (Render health check)
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",  # serves static files; right after Security
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -82,6 +84,13 @@ AXES_COOLOFF_TIME = timedelta(minutes=15)  # how long the lockout lasts
 AXES_LOCKOUT_PARAMETERS = ["ip_address"]   # lock by client IP
 AXES_RESET_ON_SUCCESS = True               # a good login clears the counter
 
+# Request limit for public pages and the JSON endpoint (catalog/throttle.py).
+# Generous on purpose: visitors may share one IP through the mall's Wi-Fi.
+THROTTLE_LIMIT = int(os.environ.get("THROTTLE_LIMIT", "120"))
+THROTTLE_WINDOW_SECONDS = 60
+# Store photos are counted separately: a list page loads up to 30 of them at once.
+THROTTLE_PHOTO_LIMIT = int(os.environ.get("THROTTLE_PHOTO_LIMIT", "600"))
+
 ROOT_URLCONF = "config.urls"
 
 TEMPLATES = [
@@ -94,6 +103,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "catalog.context_processors.demo_banner",
             ],
         },
     },
@@ -152,6 +162,26 @@ USE_TZ = True
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"  # collectstatic target (used at deploy)
+
+# WhiteNoise serves the collected static files from the Django process itself,
+# so no separate static host is needed. "Compressed" (without the hashed
+# "Manifest" variant) keeps tests and local runs working without collectstatic.
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
+}
+
+# Production hardening (only when DEBUG is off). Cookies are sent over HTTPS only.
+if not DEBUG:
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+
+# Behind a TLS-terminating proxy (Render) Django may see plain http, and then
+# rejects the HTTPS admin login form (CSRF origin check). Listing the public
+# origin here fixes it, e.g. https://<name>.onrender.com (see docs/DEPLOY.md).
+CSRF_TRUSTED_ORIGINS = [
+    o.strip() for o in os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",") if o.strip()
+]
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field

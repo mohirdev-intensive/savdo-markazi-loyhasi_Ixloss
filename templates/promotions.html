@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load site_texts %}
+
+{% block title %}{% t "promos.title" %} | {% t "site.name" %}{% endblock %}
+
+{% block content %}
+<div class="container">
+  <section class="section">
+    <div class="section-head"><h1 class="page-title">{% t "promos.title" %}</h1></div>
+    <p class="result-count">{% t "promos.lead" %}</p>
+    {% if promotions %}
+      <h2 class="visually-hidden">{% t "promos.found" n=promotions|length %}</h2>
+      <div class="promo-grid">
+        {% for promo in promotions %}{% include "_promo_card.html" with promo=promo soon=False %}{% endfor %}
+      </div>
+    {% else %}
+      <p class="empty">{% t "promos.empty" %}</p>
+    {% endif %}
+  </section>
+
+  {% if upcoming %}
+  <section class="section" id="tez-orada">
+    <div class="section-head"><h2>{% t "promos.upcoming" %}</h2></div>
+    <p class="result-count">{% t "promos.upcoming_lead" %}</p>
+    <div class="promo-grid">
+      {% for promo in upcoming %}{% include "_promo_card.html" with promo=promo soon=True %}{% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

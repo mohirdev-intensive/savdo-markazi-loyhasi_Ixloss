@@ -110,7 +110,7 @@
 - **Nega:** Qavatni adashib o'chirsangiz, bir nechta zona jimgina yo'qolmasin. Do'konsiz zona yoki aksiya esa ma'nosiz, shuning uchun ular do'kon bilan ketadi.
 - **Muqobil:** Hamma joyda CASCADE (oson, lekin ma'lumot yo'qolishi xavfi); SET_NULL (zonani do'konsiz qoldirardi, bu qoidaga zid, OQ 29).
 - **Tekshiruv savoli:** Nega qavat uchun PROTECT, do'kon uchun CASCADE?
-- **Holat:** needs review
+- **Holat:** understood (2026-12-25: dasturchi o'z so'zlari bilan to'g'ri tushuntirdi: PROTECT xaritani buzishdan, CASCADE egasiz zonalardan saqlaydi)
 
 ## 2026-12-23 — Rollar Django guruhlari va ruxsatlar orqali
 - **Faza / stage:** 4 (0.1.0)
@@ -142,4 +142,92 @@
 - **Nega:** Neon bazasi uxlab qolishi mumkin; sog'liq tekshiruvi shu sababli sekin yoki xato bo'lib qolmasin. Deploydan keyin shu manzil bilan versiya to'g'ri chiqqanini tekshiramiz.
 - **Muqobil:** Baza so'rovi bilan tekshirish (haqiqiy ulanishni ko'rsatadi, lekin uxlab yotgan bazani "buzilgan" deb ko'rsatishi mumkin).
 - **Tekshiruv savoli:** Nega `/health` bazaga murojaat qilmaydi?
+- **Holat:** needs review
+
+## 2026-12-25 — Ishlab chiqarish serveri: gunicorn va WhiteNoise
+- **Faza / stage:** 4 (0.1.0)
+- **Qaror / vaziyat:** Saytni `runserver` emas, `gunicorn` ishga tushiradi; statik fayllarni (admin CSS) WhiteNoise shu jarayonning o'zidan beradi.
+- **Nega:** `runserver` faqat ishlab chiqish uchun, bir vaqtda ko'p so'rovni ko'tarmaydi va xavfsizlik uchun mo'ljallanmagan. Bepul hostingda alohida statik server qo'yish ortiqcha murakkablik. Mahalliy sinov: gunicorn `/health` va admin CSS ni berdi, noto'g'ri `Host` ni 400 bilan rad etdi.
+- **Muqobil:** Alohida statik hosting (CDN); `runserver` (xavfli).
+- **Tekshiruv savoli:** Nega `runserver` ni ishlab chiqarishda ishlatmaymiz?
+- **Holat:** needs review
+
+## 2026-12-25 — build.sh: xato bo'lsa deploy to'xtaydi
+- **Faza / stage:** 4 (0.1.0)
+- **Qaror / vaziyat:** `build.sh` boshida `set -o errexit` bor: birorta buyruq xato bersa, skript to'xtaydi va yangi versiya ishga tushmaydi.
+- **Nega:** Migratsiya yarim yo'lda xato bersa, sayt buzuq holda yuqoriga chiqmasligi kerak; eski ishlaydigan versiya turaveradi.
+- **Muqobil:** Xatoni e'tiborsiz qoldirish (sayt jimgina buzilishi mumkin).
+- **Tekshiruv savoli:** `build.sh` ni ikkinchi marta ishga tushirsak nima bo'ladi va nega bu muhim?
+- **Holat:** needs review
+
+## 2026-12-25 — Oddiy CSS va "mobil birinchi" uslub
+- **Faza / stage:** 4 (0.2.0 boshi)
+- **Qaror / vaziyat:** Dizayn qo'lda yozilgan oddiy CSS bilan; avval 360 px (telefon) uchun yoziladi, keyin `min-width: 768px` bilan kompyuterga kengaytiriladi. To'rt rang CSS o'zgaruvchilarida (`--blue`, `--orange`, `--bg`, `--text`), ya'ni rangni bitta joyda o'zgartirsa bo'ladi.
+- **Nega:** Asosiy foydalanuvchi telefonda (PRD F7). Kichik ekranni birinchi yozish kamroq kod va kamroq xato beradi. Qo'shimcha vosita (Node, Tailwind) deploy'ni murakkablashtirmaydi.
+- **Muqobil:** Bootstrap (tez, lekin hamma saytga o'xshaydi), Tailwind (build bosqichi kerak).
+- **Tekshiruv savoli:** `@media (min-width: 768px)` blokida nima yoziladi va nega ekranni kichikdan boshlab yozdik?
+- **Holat:** needs review
+
+## 2026-12-25 — Rang kontrasti: to'q sariq tugmada nega oq emas, to'q matn
+- **Faza / stage:** 4 (0.2.0 boshi)
+- **Qaror / vaziyat:** `#F97316` (to'q sariq) tugmalarda matn rangi `#1F2937` (to'q), oq emas.
+- **Nega:** Matn va fon rangi o'rtasidagi kontrast WCAG AA bo'yicha oddiy matn uchun kamida 4.5:1 bo'lishi kerak. Oq matn to'q sariqda 2.80:1 beradi (o'qish qiyin), to'q matn 5.24:1. Raqamlarni skript bilan hisobladim, ko'z bilan emas.
+- **Muqobil:** Oq matn qoldirish (rasmdagi kabi chiroyli, lekin ko'zi yomon ko'radiganlarga o'qilmaydi).
+- **Tekshiruv savoli:** Kontrast nisbati nimani o'lchaydi va nega rangni "ko'zga yaxshi ko'rinyapti" deb tekshirish yetarli emas?
+- **Holat:** needs review
+
+## 2026-12-25 — Jimgina o'tkazib yuborilgan xato (`|| echo`) kirishni to'sib qo'ydi
+- **Faza / stage:** 4 (0.1.0)
+- **Qaror / vaziyat:** `build.sh` da `createsuperuser ... || echo "skipped"` bor edi. Email o'zgaruvchisi berilmagani uchun admin yaratilmadi, lekin build "muvaffaqiyatli" tugadi. Keyin 5 ta kirish urinishi django-axes tomonidan bloklandi.
+- **Nega:** Xatoni yashiradigan `|| echo` build'ni yiqitmaydi, ammo muammo keyinroq, tushunarsiz joyda chiqadi. Mahalliy takrorlab tasdiqladim: emailsiz foydalanuvchi soni 0, uchala o'zgaruvchi bilan 1 va kirish 302 beradi.
+- **Muqobil:** Skriptni xatoda to'xtatish (lekin foydalanuvchi allaqachon bo'lsa ham xato beradi) yoki email uchun standart qiymat qo'yish.
+- **Tekshiruv savoli:** Nega "xatoni yashirish" qisqa muddatda qulay, lekin keyin qimmatga tushadi? Buni qanday oldini olamiz?
+- **Holat:** needs review
+
+## 2026-12-26 — Matnni normallashtirish tartibi (Unicode, NFKC)
+- **Faza / stage:** 4 (Stage 2)
+- **Qaror / vaziyat:** Qidiruvda o' va g' ni har xil apostrof bilan yozish mumkin. Barchasini bitta `'` ga keltirdik. Test `´` belgisi bilan xato topdi: NFKC uni "bo'sh joy + belgi" ga aylantirib yuborgan, shuning uchun almashtirish NFKC dan OLDIN bajariladi.
+- **Nega:** Normallashtirish bir nechta qadam bo'lsa, tartib natijani o'zgartiradi. Test yozmaganimizda bu xato faqat bir foydalanuvchida chiqardi.
+- **Muqobil:** Bazada qidirish (ILIKE). SQLite va PostgreSQL belgilarni har xil solishtiradi, shuning uchun Python da qildik; do'konlar minglabga chiqsa qayta ko'ramiz.
+- **Tekshiruv savoli:** Nega rasm yuklashda faylning nomiga yoki brauzer aytgan turiga emas, birinchi baytlariga qaraymiz?
+- **Holat:** understood (13:53, javob to'g'ri: nom va Content-Type soxtalashtiriladi, sarlavha baytlari esa yo'q)
+
+## 2026-12-26 — So'rovlarni cheklash va rasm xavfsizligi
+- **Faza / stage:** 4 (Stage 2)
+- **Qaror / vaziyat:** Ochiq sahifalar IP bo'yicha daqiqada 120 so'rovga cheklandi (429). Rasm faqat JPEG/PNG/WebP, 500 KB gacha; SVG rad etiladi.
+- **Nega:** Cheklov skriptlardan himoya qiladi, odamlarni to'smasligi uchun yuqori qo'yildi (markaz Wi-Fi sida bir IP bo'lishi mumkin). SVG ichiga skript yashirish mumkin.
+- **Muqobil:** Tashqi kutubxona (cheklash uchun) yoki Pillow bilan rasmni to'liq ochib tekshirish. Hozir faqat sarlavha tekshiriladi, bu cheklov.
+- **Tekshiruv savoli:** Nega cheklov hisoblagichi bir nechta gunicorn jarayonida aniq ishlamaydi?
+- **Holat:** needs review
+
+## 2026-12-26 — Til sozlamasi sonlarni o'zgartiradi (SVG da xato)
+- **Faza / stage:** 4 (Stage 3)
+- **Qaror / vaziyat:** Xaritadagi nuqta belgisi chizilmadi. Sabab: sayt tili o'zbekcha bo'lgani uchun Django shablonda 255.5 ni "255,5" qilib chiqargan, SVG esa faqat nuqtali son qabul qiladi. Xatoni testlar emas, brauzer konsoli topdi. Endi sonlar Python da tayyorlanadi va test yozilgan.
+- **Nega:** Shablon sonlarni foydalanuvchi tiliga moslab yozadi (ko'rsatish uchun yaxshi), lekin kod, CSS yoki SVG kutadigan joyda bu xato beradi.
+- **Muqobil:** Shablonda `|unlocalize` filtri. Ishlaydi, lekin unutish oson; Python da tayyorlash xavfsizroq.
+- **Tekshiruv savoli:** Nega faqat testlarga ishonmasdan, sahifani brauzerda ham ochib konsolni ko'rdik?
+- **Holat:** needs review
+
+## 2026-12-26 — Xarita: JavaScript siz ham ishlaydigan qilib qurish
+- **Faza / stage:** 4 (Stage 3)
+- **Qaror / vaziyat:** Har zona do'kon kartochkasiga oddiy havola; JavaScript faqat ustiga ma'lumot oynasini qo'shadi. Pastda do'konlar ro'yxati ham bor.
+- **Nega:** Skript yuklanmasa yoki telefonda zona kichik tuyulsa ham foydalanuvchi do'konga yetib oladi (progressive enhancement). Ro'yxat OQ 25 xavfining zaxirasi.
+- **Muqobil:** Hammasini JavaScript bilan chizish (react-ga o'xshash): chiroyliroq animatsiya, lekin skript buzilsa sahifa bo'sh qoladi.
+- **Tekshiruv savoli:** JavaScript o'chirilsa zonani bosganda nima bo'ladi va nega bu yaxshi?
+- **Holat:** understood (14:03, javob to'g'ri: zona havola bo'lgani uchun JS siz ham do'kon sahifasiga o'tadi)
+
+## 2026-12-26 — Sarlavhalar tartibi va o'lchash (Lighthouse)
+- **Faza / stage:** 4 (Stage 4)
+- **Qaror / vaziyat:** Lighthouse do'konlar sahifasida qulaylikni 98 qildi: h1 dan keyin to'g'ridan-to'g'ri h3 ishlatilgan edi. Kartochka sarlavhasini h2 qildik. Bosh sahifa va xarita 100 chiqdi.
+- **Nega:** Ekranni o'qiydigan dasturlar sarlavhalar orqali sahifani o'qiydi; daraja tashlab ketilsa tuzilma chalkashadi. O'lchamasdan bunday kamchilik ko'rinmaydi.
+- **Muqobil:** Qo'lda tekshirish; lekin asbob tez va takrorlanadigan. Eslatma: o'lchov lokal serverda, jonli Render saytida emas, shuning uchun jonli tezlik bunga teng emas.
+- **Tekshiruv savoli:** Nega lokal serverdagi Lighthouse ballini jonli sayt tezligi deb aytib bo'lmaydi?
+- **Holat:** understood (16:09, javob to'g'ri: lokal serverda tarmoq kechikishi, yuklama va real qurilmalar yo'q)
+
+## 2026-12-26 — Dizaynda qo'lda chizilgan SVG va uni tekshirish
+- **Faza / stage:** 4
+- **Qaror / vaziyat:** Hero rasmi sifatida o'zim oddiy SVG chizdim (haqiqiy rasm yo'q). Birinchi urinishda rasm umuman ko'rinmadi: serverda fayl 200 bilan yuklangan, lekin faylning ichida XML izohda `--` bor edi, shuning uchun brauzer uni xato deb rad etdi. Endi barcha SVG fayllarni XML sifatida o'qib tekshiradigan test bor.
+- **Nega:** Brauzer buzuq rasm uchun xato bermaydi: shunchaki fonni chizmaydi. "Fayl yuklandi" (200) va "fayl ishlaydi" turli narsalar; natijani ko'z bilan (skrinshot) va testda tekshirish kerak.
+- **Muqobil:** Tayyor rasm (JPG) ishlatish: oddiyroq, lekin haqiqiy markaz rasmi yo'q va internetdagi rasmning litsenziyasi noma'lum.
+- **Tekshiruv savoli:** Nega server 200 qaytargan bo'lsa ham rasm ko'rinmasligi mumkin va buni qanday tezda aniqlaymiz?
 - **Holat:** needs review

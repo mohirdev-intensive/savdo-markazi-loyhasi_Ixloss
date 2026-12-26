@@ -1,26 +1,18 @@
-"""
-URL configuration for config project.
-
-The `urlpatterns` list routes URLs to views. For more information please see:
-    https://docs.djangoproject.com/en/5.2/topics/http/urls/
-Examples:
-Function views
-    1. Add an import:  from my_app import views
-    2. Add a URL to urlpatterns:  path('', views.home, name='home')
-Class-based views
-    1. Add an import:  from other_app.views import Home
-    2. Add a URL to urlpatterns:  path('', Home.as_view(), name='home')
-Including another URLconf
-    1. Import the include() function: from django.urls import include, path
-    2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
-"""
-
 from django.contrib import admin
 from django.urls import path
 
-from catalog.views import health
+from catalog import views
+
+handler404 = "catalog.views.not_found"
 
 urlpatterns = [
+    path("", views.home, name="home"),
+    path("stores/", views.store_list, name="store_list"),
+    path("stores/<slug:slug>/", views.store_detail, name="store_detail"),
+    path("promotions/", views.promotions, name="promotions"),
+    path("map/", views.floor_map, name="floor_map"),
+    path("media/stores/<int:pk>/photo", views.store_photo, name="store_photo"),
+    path("api/stores/", views.api_stores, name="api_stores"),
     path("admin/", admin.site.urls),
-    path("health", health, name="health"),
+    path("health", views.health, name="health"),
 ]

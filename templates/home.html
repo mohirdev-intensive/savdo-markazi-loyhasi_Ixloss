@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load site_texts site_ui %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-inner">
+    <h1>{% t "home.title" %}</h1>
+    <p>{% t "home.lead" %}</p>
+    <form class="search search--pill" action="{% url 'store_list' %}" method="get" role="search">
+      <label class="visually-hidden" for="home-q">{% t "home.search_label" %}</label>
+      <span class="search-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
+      <input id="home-q" name="q" type="search" maxlength="100" placeholder="{% t "home.search_placeholder" %}" autocomplete="off">
+      <button class="btn btn--pill" type="submit">{% t "home.search_button" %}</button>
+    </form>
+  </div>
+</section>
+
+<div class="container">
+  <section class="section" id="kategoriyalar">
+    <div class="section-head"><h2>{% t "home.categories" %}</h2></div>
+    {% if categories %}
+      <div class="cat-grid">
+        {% for category in categories %}
+          <a class="cat-card {% cycle 'cat-card--blue' 'cat-card--dark' %}" href="{% url 'store_list' %}?category={{ category.slug|urlencode }}">
+            <span class="cat-mark" aria-hidden="true">{{ category.name|slice:":1"|upper }}</span>
+            <span class="cat-name">{{ category.name }}</span>
+            <span class="cat-count">{% t "home.category_count" n=category.store_count %}</span>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="empty">{% t "home.categories_empty" %}</p>
+    {% endif %}
+  </section>
+
+  <section class="section" id="aksiyalar">
+    <div class="section-head"><h2>{% t "home.promos" %}</h2></div>
+    {% if promotions %}
+      <div class="promo-grid">
+        {% for promo in promotions %}{% include "_promo_card.html" with promo=promo soon=False %}{% endfor %}
+      </div>
+      <p class="more"><a class="btn" href="{% url 'promotions' %}">{% t "home.promos_all" %}</a></p>
+    {% else %}
+      <p class="empty">{% t "home.promos_empty" %}</p>
+    {% endif %}
+  </section>
+
+  <section class="section">
+    <div class="strip">
+      <div class="stats">
+        <div class="stat"><strong>{{ store_count }}</strong><span>{% t "home.stat_stores" %}</span></div>
+        <div class="stat"><strong>{{ floor_count }}</strong><span>{% t "home.stat_floors" %}</span></div>
+        <div class="stat"><strong>{{ promo_count }}</strong><span>{% t "home.stat_promos" %}</span></div>
+      </div>
+      <div class="divider" role="presentation"></div>
+      <p class="strip-text">{% t "home.strip_text" %}</p>
+      <a class="btn" href="{% url 'store_list' %}">{% t "home.strip_button" %}</a>
+    </div>
+  </section>
+</div>
+{% endblock %}

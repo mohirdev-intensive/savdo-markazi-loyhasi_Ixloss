@@ -1,0 +1,13 @@
+{% load site_texts %}{% comment %}
+Gallery block, ready for several photos (F5b, cut for now). It renders only when `photos`
+holds more than one item; each item is a store id here and will become a photo id later.
+{% endcomment %}{% if photos|length > 1 %}
+<section class="section store-gallery">
+  <div class="section-head"><h2>{% t "store.gallery" %}</h2></div>
+  <div class="gallery-grid">
+    {% for photo in photos %}
+      <img src="{% url 'store_photo' photo %}" alt="{% t "store.gallery_alt" name=store.name n=forloop.counter %}" loading="lazy" width="480" height="360">
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
