@@ -43,7 +43,14 @@
 
 - Demo ma'lumotni `SEED_DEMO=1` bilan qayta yaratish mumkin.
 - Neon: dasturchi aytishicha bepul rejada bazani oxirgi 6 soat ichidagi holatga tiklash mumkin (rasmiy hujjat bilan tekshirilmagan, OQ 33). Undan eski ma'lumot uchun qo'lda eksport kerak.
-- Topshirishdan oldin bazani qo'lda eksport qiling (masalan `pg_dump` bilan; TEKSHIRILMAGAN: Neon bilan aniq buyruq). Fayl ichida ma'lumot bor, uni **repoga qo'shmang**.
+- Topshirishdan oldin bazani qo'lda eksport qiling. Fayl ichida ma'lumot bor, uni **repoga qo'shmang**. Quyidagi buyruq umumiy `pg_dump` yo'riqnomasi bo'yicha yozilgan va Neon bilan bu loyihada **tekshirilmagan**. Kompyuteringizda PostgreSQL klient vositalari (`pg_dump`) o'rnatilgan bo'lishi kerak. Neon ulanish qatorini (parol bor) chatga yozmang, uni faqat o'z terminalingizdagi o'zgaruvchiga qo'ying:
+  ```bash
+  export DATABASE_URL='<Neon to'g'ridan-to'g'ri (pooler emas) qator>'   # tarixga tushmasligi uchun bu qatorni bevosita terminalga yozing
+  pg_dump "$DATABASE_URL" --format=custom --file=savdo-backup-YYYY-MM-DD.dump
+  ls -l savdo-backup-YYYY-MM-DD.dump        # fayl bo'sh emasligini tekshiring
+  ```
+  Tiklash (boshqa bo'sh bazaga): `pg_restore --no-owner --dbname="<yangi qator>" savdo-backup-YYYY-MM-DD.dump`. Tiklashni hali sinab ko'rmagansiz: bekap yaroqli ekanini tekshirish uchun uni bir marta bo'sh sinov bazasiga tiklab ko'ring.
+- Rasmlar ham bazada saqlanadi, shuning uchun bitta eksport hammasini oladi.
 
 ## Ma'lum cheklovlar va tekshirilmagan narsalar
 

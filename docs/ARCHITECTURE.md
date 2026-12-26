@@ -204,6 +204,24 @@ Dasturchi 2026-12-23 da tasdiqlagan ro'yxat (11-savol):
 
 **Bekap (CONFIRMED):** demo ma'lumot skriptdan qayta yaratiladi; topshirishdan oldin bazaning qo'lda eksporti. Haqiqiy ma'lumot paydo bo'lsa, avtomatik bekap kerak. Neon ning o'z tiklash imkoniyati tekshirilmagan (OQ 33).
 
+### 5.1 Xavfsizlik tekshiruvi natijasi (2026-12-26, 0.3.0 + aksiyalar sahifasi)
+
+Tekshirdi: shu kodni yozgan AI sessiyasi, Django test mijozi bilan, `DEBUG` o'chirilgan holda, SQLite da. Bu AGENTS.md talab qilgan **mustaqil sharh emas** (u hali ochiq: kodni yangi sessiyada yoki boshqa vositada ko'rib chiqish kerak).
+
+| Tekshiruv | Natija |
+|---|---|
+| Hamma ochiq yo'lda POST, PUT, PATCH, DELETE | 405 (faqat GET) |
+| `q`, `category`, `store`, `floor` ga SQL, `<script>`, `{{7*7}}`, `%00`, 10 000 belgi, 30 xonali son | 5xx yo'q; matn ekranlangan |
+| Katta yoki manfiy ID (`/media/stores/999...9/photo`, `/stores/999...9/`) | 404, 500 emas |
+| `/.env`, `/db.sqlite3`, `/.git/config`, `/requirements.txt`, `/static/../manage.py` | 404 |
+| Admin yo'llari kirishsiz | 302 (login sahifasiga) |
+| Noto'g'ri `Host` sarlavhasi | 400; `/health` faqat o'zi istisno |
+| Sarlavhalar | X-Frame-Options DENY, nosniff, Referrer-Policy same-origin, COOP same-origin |
+| Cookie (HTTPS) | csrftoken Secure, SameSite Lax |
+| `check --deploy` | faqat W004 (HSTS) va W008 (SSL yo'naltirish): ataylab o'chirilgan, proksi xatti-harakati tekshirilmaguncha (decisions.md) |
+
+Ma'lum bo'shliqlar: Content-Security-Policy sarlavhasi yo'q; HSTS va HTTPS yo'naltirish o'chiq; so'rov cheklovi bitta jarayon xotirasida (OQ 39: Render ortida haqiqiy IP tekshirilmagan); rasm faqat sarlavha bo'yicha tekshiriladi; jonli saytda hujum sinovi o'tkazilmagan.
+
 ## 6. Papkalar tuzilmasi (taklif, ASSUMPTION; Stage 1 da aniqlanadi va tushuntiriladi)
 
 ```

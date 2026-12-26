@@ -1,8 +1,11 @@
 ## Now
-Phase 4 (build), 2026-12-26. Stages 1–3 are built; Stage 2 is live and checked, VERSION is 0.3.0 (tags v0.2.0 and v0.3.0 not created yet). Stage 4 (promotions, polish, docs, submission) has started.
-Next step: Stage 4 promotions page and admin checks, then phone polish, security review, docs and PORTFOLIO.md (the developer's own words). The live admin login is still unresolved.
+Phase 4 (build), 2026-12-26. VERSION is 0.3.0 and pushed. Stage 4 (0.4.0) is in progress: promotions page with a "coming soon" section, security probe (own, not independent), Lighthouse (local), README screenshots, backup steps.
+Next step: commit Stage 4 work when asked; developer measures wake-up time, runs the manual DB export, checks the live site and the map on a real phone, writes PORTFOLIO.md; then bump 0.4.0, tag, submit. The live admin login is still unresolved.
 
 ## Open
+- [ ] Independent review (fresh session or other tool) of auth and public endpoints before submission (AGENTS.md section 7)
+- [ ] Developer: measure the Render wake-up time, run the manual database export, test the map on a real phone
+- [ ] Developer: write PORTFOLIO.md in own words; send /cost or /usage for COSTS.md
 - [ ] Developer confirms the login-limit choice: django-axes, 5 failures, 15 minutes (OQ 31)
 - [ ] Check Neon's restore window in its official docs (the developer reported 6 hours) and measure the wake-up time (OQ 33)
 - [ ] Stage 1: verify the live site (admin login, demo stores in the admin), remove `DJANGO_SUPERUSER_*` from Render, fix `docs/DEPLOY.md` where reality differs (domain has no `_`, Neon direct string)

@@ -19,7 +19,7 @@ Savdo markaziga kelgan odam kerakli do'konni qidirib vaqt yo'qotadi: u qaysi qav
 
 Bu loyiha shu muammoni yagona onlayn joy bilan hal qilishni maqsad qiladi: do'kon nomi yoki kategoriya bo'yicha qidirish, qavat xaritasida do'konni ko'rish, aksiyalar va do'kon bilan bog'lanish. Ma'lumotni markaz administratori admin panel orqali yangilaydi.
 
-## MVP da nima bo'ladi (reja, hali qurilmagan)
+## MVP da nima bor (0.3.0 gacha qurilgan; aksiyalar sahifasi 0.4.0 ga tayyorlanmoqda)
 
 - Do'konni nom yoki kategoriya bo'yicha qidirish (o'zbek lotin, `o'` va `g'` ning yozilish variantlari bir xil topiladi).
 - Qavat tanlash, xaritada do'kon zonasini bosish va qisqa ma'lumot oynasi.
@@ -34,11 +34,11 @@ To'liq ro'yxat va muhimlik tartibi: [PRD](docs/PRD.md). MVP dan tashqarida: Tele
 
 # 2-qism: dasturchilar uchun
 
-## Qanday tuzilgan (reja)
+## Qanday tuzilgan
 
 - **Django monolit**: sahifalar, kichik faqat o'qiydigan JSON va admin bitta ilovada.
 - **PostgreSQL (Neon)**: do'konlar, qavatlar, zonalar, kategoriyalar, aksiyalar va do'kon rasmlari.
-- **Xarita**: oddiy SVG, zonalar ko'pburchak sifatida.
+- **Xarita**: oddiy SVG, zonalar ko'pburchak sifatida; JavaScript siz ham zona do'kon sahifasiga havola bo'lib ishlaydi.
 - **Hosting**: Render Free (15 daqiqa trafiksiz qolsa uxlaydi, birinchi ochilish taxminan 1 daqiqa kutishi mumkin).
 
 Batafsil: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
@@ -46,6 +46,12 @@ Batafsil: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 ## Ko'rinishi
 
 ![Bosh sahifa: telefon va kompyuter](docs/readme/home.png)
+
+Telefonda (360 px): kategoriya filtri, do'kon kartochkasi, qavat xaritasi va aksiyalar:
+
+![Do'konlar, kartochka, xarita, aksiyalar](docs/readme/pages.png)
+
+Lighthouse (mobil sozlama, lokal server, 2026-12-26): bosh sahifa va xarita bo'yicha unumdorlik, qulaylik, eng yaxshi amaliyotlar va SEO 100/100/100/100. Do'konlar sahifasida qulaylik 98 chiqdi (sarlavha tartibi), tuzatildi, qayta o'lchanmagan. Jonli (Render) saytda o'lchanmagan.
 
 ## Ishga tushirish
 
@@ -61,7 +67,7 @@ python manage.py setup_roles
 python manage.py seed_demo          # 30 ta namuna do'kon
 python manage.py createsuperuser
 python manage.py runserver          # http://127.0.0.1:8000/ va /admin/
-python manage.py test               # 24 ta test
+python manage.py test               # 95 ta test
 ```
 
 ## Deploy

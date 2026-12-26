@@ -215,3 +215,11 @@
 - **Muqobil:** Hammasini JavaScript bilan chizish (react-ga o'xshash): chiroyliroq animatsiya, lekin skript buzilsa sahifa bo'sh qoladi.
 - **Tekshiruv savoli:** JavaScript o'chirilsa zonani bosganda nima bo'ladi va nega bu yaxshi?
 - **Holat:** understood (14:03, javob to'g'ri: zona havola bo'lgani uchun JS siz ham do'kon sahifasiga o'tadi)
+
+## 2026-12-26 — Sarlavhalar tartibi va o'lchash (Lighthouse)
+- **Faza / stage:** 4 (Stage 4)
+- **Qaror / vaziyat:** Lighthouse do'konlar sahifasida qulaylikni 98 qildi: h1 dan keyin to'g'ridan-to'g'ri h3 ishlatilgan edi. Kartochka sarlavhasini h2 qildik. Bosh sahifa va xarita 100 chiqdi.
+- **Nega:** Ekranni o'qiydigan dasturlar sarlavhalar orqali sahifani o'qiydi; daraja tashlab ketilsa tuzilma chalkashadi. O'lchamasdan bunday kamchilik ko'rinmaydi.
+- **Muqobil:** Qo'lda tekshirish; lekin asbob tez va takrorlanadigan. Eslatma: o'lchov lokal serverda, jonli Render saytida emas, shuning uchun jonli tezlik bunga teng emas.
+- **Tekshiruv savoli:** Nega lokal serverdagi Lighthouse ballini jonli sayt tezligi deb aytib bo'lmaydi?
+- **Holat:** understood (16:09, javob to'g'ri: lokal serverda tarmoq kechikishi, yuklama va real qurilmalar yo'q)

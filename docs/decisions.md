@@ -13,6 +13,16 @@ Revisit when: <the condition that would change it>
 
 
 
+## 2026-12-26 — Promotions page also lists not-yet-started promotions as "coming soon" (CONFIRMED by the developer, 16:09; supersedes the entry below on future promotions)
+Why: the developer asked for promotions that have not started to be shown as "Tez orada". They appear in a separate section under the running ones on `/promotions/`, soonest start first, with the text "from <date> until <date>". The home page and the store card still show only running promotions, so a visitor never mistakes an upcoming offer for a current one. Expired promotions stay hidden (PRD F8). A promotion starting today counts as running.
+Rejected: mixing them into the running list (misleading); showing them on the home page and store card (not asked for, would blur "current").
+Revisit when: the mall wants a "coming soon" strip on the home page.
+
+## 2026-12-26 — Promotions page shows only running promotions, soonest ending first (ASSUMPTION until the developer confirms)
+Why: PRD F8 says an expired promotion is hidden but is silent about promotions that have not started. I hide those too, so a visitor never sees an offer they cannot use yet, using the same rule as the home page (`current_promotions`): no start date or start today or earlier, and end date today or later. The last day still shows. Ordering by end date puts the offers about to disappear first.
+Rejected: showing future promotions as "coming soon" (not asked for, more states to explain); showing expired ones greyed out (PRD says hidden).
+Revisit when: the mall wants to announce promotions in advance.
+
 ## 2026-12-26 — Stage 3 map: server-drawn SVG zones, links first, popup as an add-on (ASSUMPTION until the developer confirms)
 Why: (1) `/map/?floor=<id>&store=<slug>` draws the zones of one floor as SVG `<a>` links to the store cards, so the map works even if JavaScript fails; `static/js/map.js` only replaces the jump by a popup under the map (under, not floating, so a thumb does not hide it on a phone). (2) The selected store is shown by colour (orange), a thick outline and a dot, so it does not depend on colour alone (OQ 14 wording). (3) OQ 25 fallback is built in: a list of the floor's stores under the map, each linking back to the map with that store selected. (4) All floors share one coordinate space of 1000 x 500 (ASSUMPTION); a zone shape is accepted only if it is at least 3 [x, y] numbers inside it, checked in the admin form and again before drawing, so admin input never reaches the SVG unchecked. (5) Demo plans are three invented SVG files in `static/plans/` named by `Floor.plan_file` (the OQ 28 assumption); they hold only an outline and a corridor, the zones come from the database. (6) A browser run found that the Uzbek locale prints 255.5 as "255,5" in templates, which SVG rejects; the numbers are now prepared in Python with a decimal point, and a test guards it.
 Rejected: Leaflet or a map service (see the 2026-12-23 map entry); a popup only with JavaScript (breaks without it); drawing zones in the browser from the JSON API (more code, no benefit now).

@@ -83,12 +83,12 @@ Jami 21–23 soat. Dasturchi aytgan "50 soat" 25–26-dekabr kunlariga tegishli 
 **Maqsad:** MVP to'liq, xavfsizligi tekshirilgan, hujjatlari tayyor va topshirilgan.
 
 **Vazifalar:**
-- [ ] Aksiyalar ro'yxati, muddati o'tgani yashiriladi; admin boshqaruvi (F8, F6)
-- [ ] Telefonda sayqal, mobil Lighthouse o'lchash (maqsad ≥ 80, ASSUMPTION)
+- [x] Aksiyalar ro'yxati, muddati o'tgani yashiriladi; admin boshqaruvi (F8, F6)
+- [x] Mobil Lighthouse o'lchash: lokal serverda 98–100 (maqsad ≥ 80); jonli saytda o'lchanmagan; haqiqiy telefonda sayqal HALI QILINMAGAN
 - Kesildi (2026-12-26, dasturchi tasdiqladi): F9 (bosh sahifa rasmi), F4b (siljitish va kattalashtirish), F5b (galereya). Keyinroq qo'shish yo'li: docs/decisions.md
-- [ ] Auth va ommaviy yo'llarni boshqa sessiyada yoki boshqa vositada tekshirish; topilganini yozish
+- [ ] Auth va ommaviy yo'llarni boshqa sessiyada yoki boshqa vositada tekshirish; topilganini yozish (o'z tekshiruvim bajarildi va ARCHITECTURE 5.1 da yozildi; mustaqil sharh hali yo'q)
 - [ ] Uyg'onish vaqtini o'lchash va README da yozish
-- [ ] README (shablon bo'yicha) va skrinshotlar `docs/readme/`
+- [x] README (shablon bo'yicha) va skrinshotlar `docs/readme/` (0.3.0 holatiga yangilandi, yakuniy yangilash topshirishdan oldin)
 - [ ] Bazaning qo'lda eksporti (topshirishdan oldin bekap)
 - [ ] `PORTFOLIO.md` (dasturchi o'z so'zi bilan), `ai-log/PROGRESS.md` (`osish`), `COSTS.md`
 - [ ] `docs_check.py` → OK, repoda parol va `.env` yo'q, repo public
