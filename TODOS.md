@@ -1,6 +1,6 @@
 ## Now
-Phase 4 (build), 2026-12-26. Stage 2 (0.2.0) is pushed (commits 73cc398, a7a5d3e), not yet checked live and not tagged. Stage 3 (map) is built and tested locally (85 tests, browser check at 360 and 1280 px), not committed yet. F9, F4b, F5b are cut.
-Next step: check Stage 2 live, commit Stage 3 when asked, bump VERSION/CHANGELOG for 0.2.0 and 0.3.0, test the map on a real phone, then Stage 4. The live admin login is still unresolved.
+Phase 4 (build), 2026-12-26. Stages 1–3 are built; Stage 2 is live and checked, VERSION is 0.3.0 (tags v0.2.0 and v0.3.0 not created yet). Stage 4 (promotions, polish, docs, submission) has started.
+Next step: Stage 4 promotions page and admin checks, then phone polish, security review, docs and PORTFOLIO.md (the developer's own words). The live admin login is still unresolved.
 
 ## Open
 - [ ] Developer confirms the login-limit choice: django-axes, 5 failures, 15 minutes (OQ 31)
@@ -15,6 +15,8 @@ Next step: check Stage 2 live, commit Stage 3 when asked, bump VERSION/CHANGELOG
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Stage 3: floor map `/map/`, popup, store list fallback, demo plans, zone shape checks; 85 tests (0.3.0)
+- [x] Stage 2: store catalogue, search with apostrophe variants, store card, photo upload, JSON endpoint, request limit, site texts, demo banner (0.2.0)
 - [x] Stage 1: tests for the data rules (many-to-many, PROTECT, CASCADE, promotion dates); 24 tests, docs and README updated for the release (0.1.0, release pending)
 - [x] Stage 1: `build.sh` reports an incomplete admin setup and can clear login lockouts (0.1.0, in progress)
 - [x] Stage 2, task 1: base template, plain CSS (palette from the developer), home page `/`; 17 tests (0.2.0, in progress)

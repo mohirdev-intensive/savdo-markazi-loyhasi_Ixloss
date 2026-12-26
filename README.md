@@ -2,10 +2,10 @@
 
 <p align="center">
   Savdo markazi tashrif buyuruvchilari kerakli do'konni qavat xaritasi va qidiruv orqali tez topishi uchun veb-portal.<br>
-  <sub>Versiya 0.1.0 · veb · Django, PostgreSQL, SVG xarita</sub>
+  <sub>Versiya 0.3.0 · veb · Django, PostgreSQL, SVG xarita</sub>
 </p>
 
-<p align="center"><b>Holat: 0.1.0 (Stage 1) tayyor, Stage 2 (do'kon ro'yxati, qidiruv) ustida ishlanmoqda.</b> Jonli havola: <a href="https://savdo-markazi-loyhasi-ixloss.onrender.com">savdo-markazi-loyhasi-ixloss.onrender.com</a> (bepul reja: harakatsizlikdan keyin uxlaydi, birinchi ochilish taxminan 1 daqiqa). · <a href="#2-qism-dasturchilar-uchun">Dasturchilar uchun</a></p>
+<p align="center"><b>Holat: 0.3.0 (Stage 1–3: katalog, qidiruv, do'kon kartochkasi, qavat xaritasi) tayyor; Stage 4 (aksiyalar, sayqal, hujjatlar) ustida ishlanmoqda.</b> Jonli havola: <a href="https://savdo-markazi-loyhasi-ixloss.onrender.com">savdo-markazi-loyhasi-ixloss.onrender.com</a> (bepul reja: harakatsizlikdan keyin uxlaydi, birinchi ochilish taxminan 1 daqiqa). · <a href="#2-qism-dasturchilar-uchun">Dasturchilar uchun</a></p>
 
 > **Demo.** Savdo markazi, do'konlar, qavat sxemalari va rasmlar o'ylab topilgan: haqiqiy ma'lumot yo'q (`docs/OPEN_QUESTIONS.md`, OQ 1–3). Har bir demo yozuv ma'lumotda "demo" deb belgilanadi.
 
