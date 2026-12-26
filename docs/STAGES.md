@@ -67,15 +67,15 @@ Jami 21–23 soat. Dasturchi aytgan "50 soat" 25–26-dekabr kunlariga tegishli 
 **Maqsad:** qavat tanlanadi, do'kon zonasi xaritada belgilanadi va bosilsa ma'lumot oynasi chiqadi.
 
 **Vazifalar:**
-- [ ] Demo qavat rejalari SVG (3 qavat, o'zimiz chizamiz, OQ 1–2)
-- [ ] Xarita sahifasi: qavat tanlagich, bosiladigan zonalar, tanlanganni rang va nuqta bilan ajratish (F4)
-- [ ] Qidiruv natijasidan xaritaga o'tish
-- [ ] Telefonda sinash (OQ 25) va zona hajmi muammosi bo'lsa ro'yxat zaxirasi
-- [ ] Testlar: zona—do'kon bog'lanishi, xaritada noto'g'ri do'kon belgilanmasligi
+- [x] Demo qavat rejalari SVG (3 qavat, o'zimiz chizamiz, OQ 1–2)
+- [x] Xarita sahifasi: qavat tanlagich, bosiladigan zonalar, tanlanganni rang va nuqta bilan ajratish (F4)
+- [x] Qidiruv natijasidan xaritaga o'tish
+- [x] Telefonda sinash (OQ 25) va zona hajmi muammosi bo'lsa ro'yxat zaxirasi (faqat Chrome emulyatsiyasida, 360 px, sensorli bosish; HAQIQIY telefonda hali sinalmagan; ro'yxat zaxirasi qilindi)
+- [x] Testlar: zona—do'kon bog'lanishi, xaritada noto'g'ri do'kon belgilanmasligi
 
 **Tayyor deb hisoblanadi:**
-- [ ] Qidiruv, filtr va xarita bir xil do'konni ko'rsatadi
-- [ ] 360 px ekranda zona bosiladi
+- [x] Qidiruv, filtr va xarita bir xil do'konni ko'rsatadi (test)
+- [x] 360 px ekranda zona bosiladi (emulyatsiya: eng kichik zona 46×62 px)
 - [ ] VERSION = 0.3.0, CHANGELOG, `git tag -a v0.3.0`
 
 ## Stage 4 — Aksiyalar, sayqal va topshirish · 0.4.0 (26-dek, ~6–7 soat, FIKR)

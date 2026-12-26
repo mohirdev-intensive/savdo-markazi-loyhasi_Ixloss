@@ -1,6 +1,6 @@
 ## Now
-Phase 4 (build), 2026-12-26. Stage 2 (0.2.0) is built and tested locally (67 tests, browser check at 360 and 1280 px); it is not committed, pushed or live yet. F9, F4b, F5b are cut (can be added later).
-Next step: commit and push Stage 2 when the developer asks, check it live, bump VERSION/CHANGELOG to 0.2.0, then Stage 3 (map). The live admin login is still unresolved.
+Phase 4 (build), 2026-12-26. Stage 2 (0.2.0) is pushed (commits 73cc398, a7a5d3e), not yet checked live and not tagged. Stage 3 (map) is built and tested locally (85 tests, browser check at 360 and 1280 px), not committed yet. F9, F4b, F5b are cut.
+Next step: check Stage 2 live, commit Stage 3 when asked, bump VERSION/CHANGELOG for 0.2.0 and 0.3.0, test the map on a real phone, then Stage 4. The live admin login is still unresolved.
 
 ## Open
 - [ ] Developer confirms the login-limit choice: django-axes, 5 failures, 15 minutes (OQ 31)

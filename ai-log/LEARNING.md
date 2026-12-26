@@ -199,3 +199,19 @@
 - **Muqobil:** Tashqi kutubxona (cheklash uchun) yoki Pillow bilan rasmni to'liq ochib tekshirish. Hozir faqat sarlavha tekshiriladi, bu cheklov.
 - **Tekshiruv savoli:** Nega cheklov hisoblagichi bir nechta gunicorn jarayonida aniq ishlamaydi?
 - **Holat:** needs review
+
+## 2026-12-26 — Til sozlamasi sonlarni o'zgartiradi (SVG da xato)
+- **Faza / stage:** 4 (Stage 3)
+- **Qaror / vaziyat:** Xaritadagi nuqta belgisi chizilmadi. Sabab: sayt tili o'zbekcha bo'lgani uchun Django shablonda 255.5 ni "255,5" qilib chiqargan, SVG esa faqat nuqtali son qabul qiladi. Xatoni testlar emas, brauzer konsoli topdi. Endi sonlar Python da tayyorlanadi va test yozilgan.
+- **Nega:** Shablon sonlarni foydalanuvchi tiliga moslab yozadi (ko'rsatish uchun yaxshi), lekin kod, CSS yoki SVG kutadigan joyda bu xato beradi.
+- **Muqobil:** Shablonda `|unlocalize` filtri. Ishlaydi, lekin unutish oson; Python da tayyorlash xavfsizroq.
+- **Tekshiruv savoli:** Nega faqat testlarga ishonmasdan, sahifani brauzerda ham ochib konsolni ko'rdik?
+- **Holat:** needs review
+
+## 2026-12-26 — Xarita: JavaScript siz ham ishlaydigan qilib qurish
+- **Faza / stage:** 4 (Stage 3)
+- **Qaror / vaziyat:** Har zona do'kon kartochkasiga oddiy havola; JavaScript faqat ustiga ma'lumot oynasini qo'shadi. Pastda do'konlar ro'yxati ham bor.
+- **Nega:** Skript yuklanmasa yoki telefonda zona kichik tuyulsa ham foydalanuvchi do'konga yetib oladi (progressive enhancement). Ro'yxat OQ 25 xavfining zaxirasi.
+- **Muqobil:** Hammasini JavaScript bilan chizish (react-ga o'xshash): chiroyliroq animatsiya, lekin skript buzilsa sahifa bo'sh qoladi.
+- **Tekshiruv savoli:** JavaScript o'chirilsa zonani bosganda nima bo'ladi va nega bu yaxshi?
+- **Holat:** understood (14:03, javob to'g'ri: zona havola bo'lgani uchun JS siz ham do'kon sahifasiga o'tadi)
