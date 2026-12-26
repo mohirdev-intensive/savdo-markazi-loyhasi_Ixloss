@@ -5,6 +5,7 @@ from django.core.management import call_command
 from django.conf import settings
 from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.template.loader import render_to_string
 from django.test import TestCase as DjangoTestCase
 from django.utils import timezone
 from django.utils.html import escape
@@ -335,12 +336,12 @@ class StorePagesTests(TestCase):
     def test_list_search_with_modifier_apostrophe(self):
         response = self.client.get("/stores/", {"q": "go\u02bbzallik"})
         self.assertContains(response, "Lola salon")
-        self.assertNotContains(response, "Qadam</h2>")
+        self.assertNotContains(response, ">Qadam</a></h2>")
 
     def test_list_category_filter(self):
         response = self.client.get("/stores/", {"category": "poyabzal"})
-        self.assertContains(response, "Qadam</h2>")
-        self.assertNotContains(response, "Lola salon</h2>")
+        self.assertContains(response, ">Qadam</a></h2>")
+        self.assertNotContains(response, ">Lola salon</a></h2>")
 
     def test_unknown_category_slug_is_ignored(self):
         response = self.client.get("/stores/", {"category": "yoq-bunaqa"})
@@ -824,3 +825,113 @@ class PromotionAdminTests(TestCase):
     def test_valid_promotion_is_saved_and_list_opens(self):
         self.assertEqual(self.post(start=None, end=4).status_code, 302)
         self.assertEqual(self.client.get("/admin/catalog/promotion/").status_code, 200)
+
+
+class DesignTests(TestCase):
+    """Protects the redesign: placeholders, photo cards, gallery block, lazy images."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.floor = Floor.objects.create(name="2-qavat", sort_order=2)
+        cls.plain = make_store("Namuna Kiyim", "namuna-kiyim")
+        cls.pic = make_store("Rasmli", "rasmli", photo_data=PNG, photo_type="image/png")
+        Zone.objects.create(floor=cls.floor, store=cls.plain, label="2-A1", shape=SQUARE)
+        today = timezone.localdate()
+        Promotion.objects.create(store=cls.pic, title="Rasmli aksiya", ends_at=today + timedelta(days=2))
+        Promotion.objects.create(store=cls.plain, title="Rangsiz aksiya", ends_at=today + timedelta(days=2))
+
+    def test_filters(self):
+        from catalog.templatetags.site_ui import initials, tone
+        self.assertEqual(initials("Namuna Kiyim A1"), "NK")
+        self.assertEqual(initials("lola"), "L")
+        self.assertEqual(initials("  "), "?")
+        self.assertEqual(initials("123 456"), "?")
+        self.assertEqual([tone(i) for i in (1, 2, 3, "x", None)], [1, 2, 0, 0, 0])
+
+    def test_store_card_placeholder_and_photo(self):
+        response = self.client.get("/stores/")
+        self.assertContains(response, "<span>NK</span>")  # placeholder initials
+        self.assertContains(response, f"/media/stores/{self.pic.pk}/photo?v=")
+        self.assertContains(response, 'loading="lazy"')
+        self.assertContains(response, "2-qavat</span>")  # floor badge
+        self.assertContains(response, "/map/?store=namuna-kiyim")  # "view on map" link
+        self.assertNotContains(response, "/map/?store=rasmli")  # no zone, no map link
+
+    def test_store_page_cover_placeholder_and_photo(self):
+        self.assertContains(self.client.get("/stores/namuna-kiyim/"), 'class="cover-ph tone-')
+        page = self.client.get("/stores/rasmli/")
+        self.assertContains(page, 'class="cover-img"')
+        self.assertNotContains(page, "Galereya")  # one photo: the gallery block stays hidden
+
+    def test_gallery_block_renders_for_several_photos_only(self):
+        one = render_to_string("_gallery.html", {"photos": [1], "store": self.pic})
+        self.assertNotIn("gallery-grid", one)
+        many = render_to_string("_gallery.html", {"photos": [1, 2, 3], "store": self.pic})
+        self.assertEqual(many.count("<img"), 3)
+        self.assertIn("Galereya", many)
+        self.assertEqual(many.count('loading="lazy"'), 3)
+
+    def test_promotion_banners_use_store_photo_or_placeholder(self):
+        for url in ("/", "/promotions/"):
+            response = self.client.get(url)
+            self.assertContains(response, f"/media/stores/{self.pic.pk}/photo?v=")
+            self.assertContains(response, 'class="promo-bg promo-bg--ph tone-')
+
+    def test_listing_pages_never_read_the_photo_column(self):
+        """Photo bytes live in the database; pages that only show cards must not pull them."""
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+        for url in ("/", "/promotions/", "/stores/", "/stores/rasmli/", "/api/stores/"):
+            cache.clear()
+            with CaptureQueriesContext(connection) as queries:
+                self.assertEqual(self.client.get(url).status_code, 200)
+            leaked = [q["sql"][:80] for q in queries if "photo_data" in q["sql"]]
+            self.assertEqual(leaked, [], url)
+
+    def test_header_has_three_zones(self):
+        html = self.client.get("/").content.decode()
+        for needle in ('class="header-left"', 'class="brand"', 'class="header-actions"', 'aria-label="Qidirish"'):
+            self.assertIn(needle, html)
+
+
+class StaticImagesTests(TestCase):
+    def test_every_svg_file_is_valid_xml(self):
+        """A stray "--" in an XML comment once made an SVG invalid and it showed no picture."""
+        import xml.etree.ElementTree as ET
+        files = sorted((settings.BASE_DIR / "static").rglob("*.svg"))
+        self.assertGreaterEqual(len(files), 3)  # 3 floor plans
+        for path in files:
+            root = ET.parse(path).getroot()
+            self.assertTrue(root.tag.endswith("svg"), path.name)
+
+
+class DemoArtTests(TestCase):
+    def test_seed_demo_gives_every_store_a_valid_small_logo(self):
+        from django.core.management import call_command
+        from catalog.images import MAX_PHOTO_BYTES, sniff_image_type
+        call_command("seed_demo", verbosity=0)
+        stores = Store.objects.filter(is_demo=True)
+        self.assertEqual(stores.count(), 30)
+        for store in stores:
+            data = bytes(store.photo_data)
+            self.assertEqual(sniff_image_type(data), "image/jpeg", store.slug)
+            self.assertLessEqual(len(data), MAX_PHOTO_BYTES, store.slug)
+
+    def test_hero_image_file_exists_and_is_used(self):
+        from pathlib import Path
+        base = Path(settings.BASE_DIR) / "static"
+        self.assertTrue((base / "img" / "hero.jpg").exists())
+        self.assertIn("hero.jpg", (base / "css" / "site.css").read_text(encoding="utf-8"))
+
+
+class PhotoThrottleTests(TestCase):
+    def test_photos_do_not_use_up_the_page_limit(self):
+        from django.core.cache import cache
+        from django.test import override_settings
+        cache.clear()
+        store = Store.objects.create(name="Rasmli X", slug="rasmli-x", photo_data=b"\xff\xd8\xff" + b"0" * 20, photo_type="image/jpeg")
+        with override_settings(THROTTLE_LIMIT=3, THROTTLE_PHOTO_LIMIT=50):
+            for _ in range(10):
+                self.assertEqual(self.client.get(f"/media/stores/{store.pk}/photo").status_code, 200)
+            self.assertEqual(self.client.get("/").status_code, 200)  # page budget untouched
+        cache.clear()

@@ -30,7 +30,7 @@ def home(request):
     current = current_promotions()
     context = {
         "categories": Category.objects.annotate(store_count=Count("stores")),
-        "promotions": current.select_related("store")[:6],
+        "promotions": current.select_related("store").defer("store__photo_data")[:6],
         "promo_count": current.count(),
         "store_count": Store.objects.count(),
         "floor_count": Floor.objects.count(),
@@ -47,8 +47,10 @@ def promotions(request):
     Expired promotions are not shown.
     """
     context = {
-        "promotions": list(current_promotions().select_related("store")),
-        "upcoming": list(upcoming_promotions().select_related("store").order_by("starts_at", "ends_at")),
+        "promotions": list(current_promotions().select_related("store").defer("store__photo_data")),
+        "upcoming": list(
+            upcoming_promotions().select_related("store").defer("store__photo_data").order_by("starts_at", "ends_at")
+        ),
     }
     return render(request, "promotions.html", context)
 
@@ -90,11 +92,15 @@ def store_detail(request, slug):
         Store.objects.defer("photo_data").prefetch_related("categories", "zones__floor"),
         slug=slug,
     )
+    has_photo = bool(store.photo_type)
     context = {
         "store": store,
         "zones": list(store.zones.all()),
         "promotions": current_promotions().filter(store=store),
-        "has_photo": Store.objects.filter(pk=store.pk, photo_data__isnull=False).exists(),
+        "has_photo": has_photo,
+        # The gallery block shows only when there is more than one photo. Today a store has one
+        # (the cover), so it stays hidden until F5b (several photos) is added.
+        "photos": [store.pk] if has_photo else [],
     }
     return render(request, "store_detail.html", context)
 
@@ -166,7 +172,7 @@ def floor_map(request):
 
 
 @require_GET
-@throttle()
+@throttle(photos=True)
 def store_photo(request, pk):
     """GET /media/stores/<id>/photo: the store photo, read from the database (F6).
 

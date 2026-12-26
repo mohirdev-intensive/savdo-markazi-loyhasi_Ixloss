@@ -1,21 +1,31 @@
 {% extends "base.html" %}
-{% load site_texts %}
+{% load site_texts site_ui %}
 
 {% block title %}{{ store.name }} | {% t "site.name" %}{% endblock %}
 {% block description %}{{ store.description|default:store.name|truncatechars:150 }}{% endblock %}
 
 {% block content %}
-<div class="container">
-  <p class="back"><a href="{% url 'store_list' %}">&larr; {% t "store.back" %}</a></p>
+<section class="cover">
+  {% if has_photo %}
+    <img class="cover-img" src="{% url 'store_photo' store.pk %}?v={{ store.updated_at|date:'U' }}" alt="{% t "store.photo_alt" name=store.name %}" width="1200" height="400">
+  {% else %}
+    <div class="cover-ph tone-{{ store.pk|tone }}" aria-hidden="true"><span>{{ store.name|initials }}</span></div>
+  {% endif %}
+  <div class="cover-shade" aria-hidden="true"></div>
+  <div class="container cover-text">
+    <p class="back"><a href="{% url 'store_list' %}">&larr; {% t "store.back" %}</a></p>
+    <h1>{{ store.name }}</h1>
+    {% if store.categories.all %}
+    <ul class="tags" aria-label="{% t "store.categories" %}">
+      {% for c in store.categories.all %}<li><a href="{% url 'store_list' %}?category={{ c.slug|urlencode }}">{{ c.name }}</a></li>{% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+</section>
 
+<div class="container">
   <article class="store">
     <div class="store-main">
-      <h1>{{ store.name }}</h1>
-      {% if store.categories.all %}
-      <ul class="tags" aria-label="{% t "store.categories" %}">
-        {% for c in store.categories.all %}<li><a href="{% url 'store_list' %}?category={{ c.slug|urlencode }}">{{ c.name }}</a></li>{% endfor %}
-      </ul>
-      {% endif %}
       {% if store.description %}<p class="store-desc">{{ store.description|linebreaksbr }}</p>{% endif %}
 
       <dl class="facts">
@@ -33,23 +43,23 @@
       </dl>
       {% if zones %}<p><a class="btn" href="{% url 'floor_map' %}?store={{ store.slug|urlencode }}">{% t "store.show_on_map" %}</a></p>{% endif %}
     </div>
-
-    {% if has_photo %}
-    <div class="store-photo">
-      <img src="{% url 'store_photo' store.pk %}?v={{ store.updated_at|date:'U' }}" alt="{% t "store.photo_alt" name=store.name %}" loading="lazy">
-    </div>
-    {% endif %}
   </article>
+
+  {% include "_gallery.html" %}
 
   {% if promotions %}
   <section class="section">
     <div class="section-head"><h2>{% t "store.promos" %}</h2></div>
-    <div class="cards cards--wide">
+    <div class="promo-grid">
       {% for promo in promotions %}
-        <article class="card card--promo">
-          <h3>{{ promo.title }}</h3>
-          {% if promo.terms %}<p>{{ promo.terms }}</p>{% endif %}
-          <p class="meta">{% t "home.until" date=promo.ends_at|date:"d.m.Y" %}</p>
+        <article class="promo-card promo-card--plain">
+          <div class="promo-bg promo-bg--ph tone-{{ store.pk|tone }}" aria-hidden="true"></div>
+          <div class="promo-shade" aria-hidden="true"></div>
+          <p class="promo-date">{% t "home.until" date=promo.ends_at|date:"d.m.Y" %}</p>
+          <div class="promo-text">
+            <h3>{{ promo.title }}</h3>
+            {% if promo.terms %}<p class="promo-terms">{{ promo.terms }}</p>{% endif %}
+          </div>
         </article>
       {% endfor %}
     </div>

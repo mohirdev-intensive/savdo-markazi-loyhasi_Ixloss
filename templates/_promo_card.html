@@ -1,0 +1,14 @@
+{% load site_texts site_ui %}<article class="promo-card{% if soon %} promo-card--soon{% endif %}">
+  {% if promo.store.photo_type %}
+    <img class="promo-bg" src="{% url 'store_photo' promo.store.pk %}?v={{ promo.store.updated_at|date:'U' }}" alt="" loading="lazy" width="640" height="400">
+  {% else %}
+    <div class="promo-bg promo-bg--ph tone-{{ promo.store.pk|tone }}" aria-hidden="true"></div>
+  {% endif %}
+  <div class="promo-shade" aria-hidden="true"></div>
+  <p class="promo-date">{% if soon %}{% t "promos.starts" date=promo.starts_at|date:"d.m.Y" end=promo.ends_at|date:"d.m.Y" %}{% else %}{% t "home.until" date=promo.ends_at|date:"d.m.Y" %}{% endif %}</p>
+  <div class="promo-text">
+    <p class="promo-store">{{ promo.store.name }}</p>
+    <h3><a class="stretched" href="{% url 'store_detail' promo.store.slug %}">{{ promo.title }}</a></h3>
+    {% if promo.terms %}<p class="promo-terms">{{ promo.terms|truncatechars:90 }}</p>{% endif %}
+  </div>
+</article>

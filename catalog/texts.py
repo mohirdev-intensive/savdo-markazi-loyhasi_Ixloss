@@ -27,6 +27,7 @@ TEXTS = {
         "nav.stores": "Do'konlar",
         "nav.promotions": "Aksiyalar",
         "nav.map": "Xarita",
+        "nav.search": "Qidirish",
         "demo.banner": "Bu sayt demo: ko'rsatilgan do'konlar va aksiyalar namunaviy ma'lumot, haqiqiy emas.",
         "footer.note": "© {year} Savdo markazi. Namuna ma'lumotlar bilan ishlaydigan demo.",
         "footer.admin": "Admin",
@@ -82,6 +83,9 @@ TEXTS = {
         "store.promos": "Joriy aksiyalar",
         "store.photo_alt": "{name} rasmi",
         "store.show_on_map": "Xaritada ko'rsatish",
+        "store.view_on_map": "Xaritada ko'rish",
+        "store.gallery": "Galereya",
+        "store.gallery_alt": "{name}, rasm {n}",
         # Map
         "map.title": "Xarita",
         "map.floors_label": "Qavatlar",

@@ -12,6 +12,7 @@ Zone shapes are rectangles in a 1000 x 500 SVG coordinate space; the floor
 plan files themselves are a separate open question (OQ 28, OQ 36).
 """
 from datetime import date, timedelta
+from pathlib import Path
 
 from django.core.management.base import BaseCommand
 from django.db import transaction
@@ -34,6 +35,7 @@ STORES_PER_FLOOR = 10
 COLUMNS, ROWS = 6, 2  # 12 cells per floor: 10 for stores, 2 spare for extra zones
 CELL_W, CELL_H, GAP = 150, 200, 10
 LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+ART_DIR = Path(__file__).resolve().parents[2] / "demo_art"  # invented logos, see demo_art/make_art.py
 
 # store index -> (extra floor index, cell index): stores that also occupy a
 # second zone, to exercise the "one store, several zones" rule.
@@ -85,6 +87,11 @@ class Command(BaseCommand):
                 opening_hours="10:00–22:00",
                 is_demo=True,
             )
+            logo = ART_DIR / f"store-{n + 1:02d}.jpg"
+            if logo.exists():
+                store.photo_data = logo.read_bytes()
+                store.photo_type = "image/jpeg"
+                store.save(update_fields=["photo_data", "photo_type"])
             store.categories.add(main_category)
             if n % 4 == 0:  # some stores belong to two categories
                 store.categories.add(categories[(n + 3) % len(categories)])

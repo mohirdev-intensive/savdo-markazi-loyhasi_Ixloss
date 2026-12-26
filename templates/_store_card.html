@@ -1,0 +1,17 @@
+{% load site_texts site_ui %}<article class="store-card">
+  <div class="store-media">
+    {% if store.photo_type %}
+      <img src="{% url 'store_photo' store.pk %}?v={{ store.updated_at|date:'U' }}" alt="" loading="lazy" width="480" height="360">
+    {% else %}
+      <div class="ph tone-{{ store.pk|tone }}" aria-hidden="true"><span>{{ store.name|initials }}</span></div>
+    {% endif %}
+  </div>
+  <div class="store-body">
+    <h2><a class="stretched" href="{% url 'store_detail' store.slug %}">{{ store.name }}</a></h2>
+    <p class="store-cat">{% for c in store.categories.all %}{{ c.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+    <div class="store-meta">
+      {% if store.floor_names %}<span class="badge">{{ store.floor_names|join:", " }}</span>{% else %}<span class="badge badge--muted">{% t "stores.no_floor" %}</span>{% endif %}
+      {% if store.floor_names %}<a class="map-link" href="{% url 'floor_map' %}?store={{ store.slug|urlencode }}">{% t "store.view_on_map" %}</a>{% endif %}
+    </div>
+  </div>
+</article>

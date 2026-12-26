@@ -14,18 +14,24 @@
 
   <header class="site-header">
     <div class="header-inner">
-      <button class="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="{% t "nav.menu" %}">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-          <path d="M4 6h16M4 12h16M4 18h16"/>
-        </svg>
-      </button>
+      <div class="header-left">
+        <button class="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="{% t "nav.menu" %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+        <nav id="site-nav" class="nav" aria-label="{% t "nav.label" %}">
+          <a class="nav-mobile-only" href="{% url 'home' %}">{% t "nav.home" %}</a>
+          <a href="{% url 'store_list' %}">{% t "nav.stores" %}</a>
+          <a href="{% url 'floor_map' %}">{% t "nav.map" %}</a>
+          <a class="nav-mobile-only" href="{% url 'promotions' %}">{% t "nav.promotions" %}</a>
+        </nav>
+      </div>
       <a class="brand" href="{% url 'home' %}">{% t "site.name" %}</a>
-      <nav id="site-nav" class="nav" aria-label="{% t "nav.label" %}">
-        <a href="{% url 'home' %}">{% t "nav.home" %}</a>
-        <a href="{% url 'store_list' %}">{% t "nav.stores" %}</a>
-        <a href="{% url 'floor_map' %}">{% t "nav.map" %}</a>
-        <a class="btn" href="{% url 'promotions' %}">{% t "nav.promotions" %}</a>
-      </nav>
+      <div class="header-actions">
+        <a class="icon-btn" href="{% url 'store_list' %}" aria-label="{% t "nav.search" %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a>
+        <a class="btn btn--sm header-promo" href="{% url 'promotions' %}">{% t "nav.promotions" %}</a>
+      </div>
     </div>
   </header>
 

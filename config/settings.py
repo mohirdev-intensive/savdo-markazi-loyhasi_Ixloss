@@ -88,6 +88,8 @@ AXES_RESET_ON_SUCCESS = True               # a good login clears the counter
 # Generous on purpose: visitors may share one IP through the mall's Wi-Fi.
 THROTTLE_LIMIT = int(os.environ.get("THROTTLE_LIMIT", "120"))
 THROTTLE_WINDOW_SECONDS = 60
+# Store photos are counted separately: a list page loads up to 30 of them at once.
+THROTTLE_PHOTO_LIMIT = int(os.environ.get("THROTTLE_PHOTO_LIMIT", "600"))
 
 ROOT_URLCONF = "config.urls"
 

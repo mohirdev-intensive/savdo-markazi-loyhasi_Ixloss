@@ -29,15 +29,19 @@ def client_ip(request) -> str:
     return ip or request.META.get("REMOTE_ADDR", "unknown")
 
 
-def throttle(as_json: bool = False):
-    """Decorator: answer 429 when one IP sends too many requests."""
+def throttle(as_json: bool = False, photos: bool = False):
+    """Decorator: answer 429 when one IP sends too many requests.
+
+    Store photos have their own counter and a higher limit: one list page can
+    ask for 30 photos at once, and they must not eat the budget of the pages.
+    """
 
     def decorator(view):
         @wraps(view)
         def wrapper(request, *args, **kwargs):
-            limit = settings.THROTTLE_LIMIT
+            limit = settings.THROTTLE_PHOTO_LIMIT if photos else settings.THROTTLE_LIMIT
             window = settings.THROTTLE_WINDOW_SECONDS
-            key = f"throttle:{client_ip(request)}"
+            key = f"throttle{':photo' if photos else ''}:{client_ip(request)}"
             cache.add(key, 0, timeout=window)
             try:
                 count = cache.incr(key)
