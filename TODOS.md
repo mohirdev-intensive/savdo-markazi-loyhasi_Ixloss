@@ -1,6 +1,6 @@
 ## Now
-Phase 4 (build), 2026-12-26. VERSION is 0.3.0 and pushed. Stage 4 (0.4.0) work is pushed; the premium-mall redesign with invented demo logos and a hero banner (106 tests) is finished but NOT committed: waiting for the developer's permission. After the commit, `SEED_DEMO=1` on Render shows the logos live.
-Next step: developer approves or changes the redesign; then commit (feat: and docs:), and later bump 0.4.0 and tag. The live admin login is still unresolved.
+Phase 4 (build), 2026-12-26. VERSION is 0.4.0 (Stage 4 and the redesign). Tag v0.3.0 exists locally in the cloud copy only (the push of tags failed); v0.4.0 is not created yet.
+Next step: developer fixes the live admin login, syncs the local clone, writes PORTFOLIO.md, sends /cost, tests on a phone; then tag v0.4.0, SUBMISSION.md checklist and the form.
 
 ## Open
 - [ ] Independent review (fresh session or other tool) of auth and public endpoints before submission (AGENTS.md section 7)
@@ -18,6 +18,7 @@ Next step: developer approves or changes the redesign; then commit (feat: and do
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Stage 4: promotions page with "Tez orada", premium mall redesign, demo logos and hero banner, photo request limit, security probe (own), backup steps; 106 tests (0.4.0)
 - [x] Stage 3: floor map `/map/`, popup, store list fallback, demo plans, zone shape checks; 85 tests (0.3.0)
 - [x] Stage 2: store catalogue, search with apostrophe variants, store card, photo upload, JSON endpoint, request limit, site texts, demo banner (0.2.0)
 - [x] Stage 1: tests for the data rules (many-to-many, PROTECT, CASCADE, promotion dates); 24 tests, docs and README updated for the release (0.1.0, release pending)

@@ -2,10 +2,10 @@
 
 <p align="center">
   Savdo markazi tashrif buyuruvchilari kerakli do'konni qavat xaritasi va qidiruv orqali tez topishi uchun veb-portal.<br>
-  <sub>Versiya 0.3.0 · veb · Django, PostgreSQL, SVG xarita</sub>
+  <sub>Versiya 0.4.0 · veb · Django, PostgreSQL, SVG xarita</sub>
 </p>
 
-<p align="center"><b>Holat: 0.3.0 (Stage 1–3: katalog, qidiruv, do'kon kartochkasi, qavat xaritasi) tayyor; Stage 4 (aksiyalar, sayqal, hujjatlar) ustida ishlanmoqda.</b> Jonli havola: <a href="https://savdo-markazi-loyhasi-ixloss.onrender.com">savdo-markazi-loyhasi-ixloss.onrender.com</a> (bepul reja: harakatsizlikdan keyin uxlaydi, birinchi ochilish taxminan 1 daqiqa). · <a href="#2-qism-dasturchilar-uchun">Dasturchilar uchun</a></p>
+<p align="center"><b>Holat: 0.4.0 (Stage 1–4: katalog, qidiruv, do'kon kartochkasi, qavat xaritasi, aksiyalar, yangi dizayn) tayyor; topshirish oldidan tekshiruvlar davom etmoqda.</b> Jonli havola: <a href="https://savdo-markazi-loyhasi-ixloss.onrender.com">savdo-markazi-loyhasi-ixloss.onrender.com</a> (bepul reja: harakatsizlikdan keyin uxlaydi, birinchi ochilish taxminan 1 daqiqa). · <a href="#2-qism-dasturchilar-uchun">Dasturchilar uchun</a></p>
 
 > **Demo.** Savdo markazi, do'konlar, qavat sxemalari va rasmlar o'ylab topilgan: haqiqiy ma'lumot yo'q (`docs/OPEN_QUESTIONS.md`, OQ 1–3). Har bir demo yozuv ma'lumotda "demo" deb belgilanadi.
 
@@ -19,12 +19,12 @@ Savdo markaziga kelgan odam kerakli do'konni qidirib vaqt yo'qotadi: u qaysi qav
 
 Bu loyiha shu muammoni yagona onlayn joy bilan hal qilishni maqsad qiladi: do'kon nomi yoki kategoriya bo'yicha qidirish, qavat xaritasida do'konni ko'rish, aksiyalar va do'kon bilan bog'lanish. Ma'lumotni markaz administratori admin panel orqali yangilaydi.
 
-## MVP da nima bor (0.3.0 gacha qurilgan; aksiyalar sahifasi 0.4.0 ga tayyorlanmoqda)
+## MVP da nima bor (0.4.0 gacha qurilgan)
 
 - Do'konni nom yoki kategoriya bo'yicha qidirish (o'zbek lotin, `o'` va `g'` ning yozilish variantlari bir xil topiladi).
 - Qavat tanlash, xaritada do'kon zonasini bosish va qisqa ma'lumot oynasi.
 - Do'kon kartochkasi: kategoriyalar, qavat, rasm, telefon va Telegram havolasi.
-- Joriy aksiyalar ro'yxati (muddati o'tganlari yashiriladi).
+- Aksiyalar sahifasi: joriy aksiyalar va "Tez orada" bo'limi (muddati o'tganlari yashiriladi).
 - Telefonda (360 px dan) ishlaydi.
 - Ikki rolli admin panel: bosh admin va kontent admin.
 

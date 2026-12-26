@@ -97,4 +97,4 @@ Jami 21–23 soat. Dasturchi aytgan "50 soat" 25–26-dekabr kunlariga tegishli 
 **Tayyor deb hisoblanadi:**
 - [ ] SUBMISSION.md dagi hamma band belgilangan
 - [ ] Jonli sayt ishlaydi, `/health` versiyani ko'rsatadi
-- [ ] VERSION = 0.4.0, CHANGELOG, `git tag -a v0.4.0`, topshirish formasi yuborilgan
+- [ ] VERSION = 0.4.0 (bajarildi 2026-12-26), CHANGELOG (bajarildi), `git tag -a v0.4.0`, topshirish formasi yuborilgan

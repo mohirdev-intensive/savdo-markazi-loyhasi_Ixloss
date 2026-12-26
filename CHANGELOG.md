@@ -17,6 +17,26 @@ Source: <who asked>, <date> (<their words or the reason>)
 Then: git tag -a vX.Y.Z -m "Short description" && git push --tags
 -->
 
+## 2026-12-26 — Promotions page and premium mall redesign (0.4.0)
+Source: developer, 2026-12-26 (Stage 4 of docs/STAGES.md; redesign asked at 16:30, logos and banner at 16:55; "coming soon" confirmed at 16:09)
+
+### Added
+- Promotions page `/promotions/` with running promotions and a "Tez orada" (coming soon) section for promotions that have not started
+- Redesign: light three-zone header, hero banner with a rounded search, large category cards, store cards with a floor badge and a "Xaritada ko'rish" link, store cover, promotion banners with a date badge
+- Gallery block on the store page, built but hidden until a store has more than one photo
+- 30 invented demo logos and a hero banner picture (`catalog/demo_art/`, `static/img/hero.jpg`); `seed_demo` attaches the logos
+- Admin checks for promotions; tests for the design, the logos, the SVG files and the photo request limit (106 tests)
+- Backup steps in `docs/DEPLOY.md` and a self-made security probe table in `docs/ARCHITECTURE.md` (not an independent review)
+
+### Changed
+- Fonts: serif headings and Inter (if installed) or system fonts for text; no font is downloaded
+- Store photos have their own request limit (600 per minute per IP, `THROTTLE_PHOTO_LIMIT`), so a list page of 30 photos no longer causes 429
+- Home, promotions and store pages no longer read the photo bytes of stores
+- Store list headings are h2 for a correct heading order
+
+### Removed
+- `static/img/hero.svg` (replaced by `hero.jpg`)
+
 ## 2026-12-26 — Floor map with clickable zones (0.3.0)
 Source: developer, 2026-12-23 (Stage 3 of docs/STAGES.md; F4b zoom was cut on 2026-12-26)
 
